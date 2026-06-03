@@ -1,0 +1,1268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Apollo AI Olympics</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+/* ===== SHELL STYLES ===== */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --black: #0c0c0b; --white: #f6f4ef; --accent: #c8401a; --accent-dim: rgba(200,64,26,0.12);
+  --mid: #6b6560; --border-dark: rgba(255,255,255,0.08); --card-bg: rgba(255,255,255,0.04);
+  --serif: 'DM Serif Display', Georgia, serif; --sans: 'DM Sans', system-ui, sans-serif;
+}
+
+body { font-family: var(--sans); background: var(--black); color: var(--white); min-height: 100vh; margin: 0; }
+body::before {
+  content: ''; position: fixed; inset: 0;
+  background: radial-gradient(ellipse 80% 50% at 20% 10%, rgba(200,64,26,0.06) 0%, transparent 60%),
+              radial-gradient(ellipse 60% 40% at 80% 80%, rgba(200,64,26,0.04) 0%, transparent 50%);
+  pointer-events: none; z-index: 0;
+}
+.top-line { height: 2px; background: linear-gradient(90deg, transparent, var(--accent), transparent); position: relative; z-index: 1; }
+
+#home-screen { position: relative; z-index: 1; }
+.home-hero { padding: 4rem 2.5rem 3rem; max-width: 900px; margin: 0 auto; animation: fadeUp 0.5s ease forwards; }
+.hero-eyebrow { font-size: 10px; font-weight: 500; letter-spacing: 0.18em; text-transform: uppercase; color: var(--accent); margin-bottom: 1.25rem; display: flex; align-items: center; gap: 10px; }
+.hero-eyebrow::after { content: ''; flex: 1; height: 1px; background: var(--border-dark); max-width: 120px; }
+.hero-title { font-family: var(--serif); font-size: clamp(42px, 8vw, 80px); line-height: 1.0; color: var(--white); margin-bottom: 1.25rem; }
+.hero-title em { font-style: italic; color: var(--accent); }
+.hero-sub { font-size: 15px; font-weight: 300; line-height: 1.7; color: rgba(255,255,255,0.5); max-width: 520px; margin-bottom: 2rem; }
+.hero-stats { display: flex; gap: 2rem; flex-wrap: wrap; }
+.stat-val { font-family: var(--serif); font-size: 30px; color: var(--white); line-height: 1; }
+.stat-label { font-size: 10px; font-weight: 300; color: rgba(255,255,255,0.35); margin-top: 3px; letter-spacing: 0.06em; text-transform: uppercase; }
+.stat-divider { width: 1px; background: var(--border-dark); align-self: stretch; }
+.rules-strip { border-top: 1px solid var(--border-dark); border-bottom: 1px solid var(--border-dark); padding: 1rem 2.5rem; max-width: 900px; margin: 0 auto 2.5rem; display: flex; gap: 2rem; flex-wrap: wrap; animation: fadeUp 0.5s 0.1s ease both; }
+.rule { display: flex; align-items: center; gap: 8px; font-size: 12px; font-weight: 300; color: rgba(255,255,255,0.4); }
+.rule-dot { width: 4px; height: 4px; border-radius: 50%; background: var(--accent); flex-shrink: 0; }
+.server-notice { max-width: 900px; margin: 0 auto 2rem; padding: 0 2.5rem; }
+.notice-box { border: 1px solid rgba(200,64,26,0.3); border-radius: 8px; padding: 0.85rem 1.25rem; background: rgba(200,64,26,0.06); display: flex; align-items: flex-start; gap: 10px; }
+.notice-icon { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); flex-shrink: 0; margin-top: 5px; }
+.notice-text { font-size: 12px; font-weight: 300; line-height: 1.6; color: rgba(255,255,255,0.45); }
+.notice-text strong { font-weight: 500; color: rgba(255,255,255,0.7); }
+.notice-text code { font-family: monospace; background: rgba(255,255,255,0.08); padding: 1px 5px; border-radius: 3px; }
+
+.grid-section { max-width: 900px; margin: 0 auto; padding: 0 2.5rem 5rem; animation: fadeUp 0.5s 0.2s ease both; }
+.grid-label { font-size: 10px; font-weight: 500; letter-spacing: 0.14em; text-transform: uppercase; color: rgba(255,255,255,0.25); margin-bottom: 1.25rem; }
+.days-grid { display: grid; grid-template-columns: 1fr; gap: 2px; }
+.day-row { display: grid; grid-template-columns: 70px 1fr auto 36px; align-items: center; border: 1px solid var(--border-dark); background: var(--card-bg); cursor: pointer; transition: background 0.15s, border-color 0.15s; position: relative; overflow: hidden; }
+.day-row:first-child { border-radius: 8px 8px 0 0; }
+.day-row:last-child { border-radius: 0 0 8px 8px; }
+.day-row::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: var(--accent); transition: width 0.2s ease; }
+.day-row:hover { background: rgba(255,255,255,0.07); border-color: rgba(255,255,255,0.15); }
+.day-row:hover::before { width: 3px; }
+.day-row.finale { border-color: rgba(200,64,26,0.25); background: rgba(200,64,26,0.05); }
+.day-row.finale:hover { border-color: rgba(200,64,26,0.5); background: rgba(200,64,26,0.1); }
+.day-num { padding: 1.1rem 1rem; font-family: var(--serif); font-size: 26px; color: rgba(255,255,255,0.15); line-height: 1; border-right: 1px solid var(--border-dark); text-align: center; transition: color 0.15s; }
+.day-row:hover .day-num { color: var(--accent); }
+.day-content { padding: 1.1rem 1.25rem; }
+.day-title { font-size: 14px; font-weight: 500; color: var(--white); margin-bottom: 4px; }
+.day-desc { font-size: 11px; font-weight: 300; color: rgba(255,255,255,0.35); line-height: 1.5; }
+.day-meta { padding: 1.1rem 1rem; display: flex; flex-direction: column; align-items: flex-end; gap: 4px; border-left: 1px solid var(--border-dark); min-width: 110px; }
+.day-badge { font-size: 10px; font-weight: 500; letter-spacing: 0.04em; padding: 2px 8px; border-radius: 99px; border: 1px solid; }
+.badge-beginner { color: #7ac99a; border-color: rgba(122,201,154,0.3); background: rgba(122,201,154,0.08); }
+.badge-intermediate { color: #e8b96a; border-color: rgba(232,185,106,0.3); background: rgba(232,185,106,0.08); }
+.badge-advanced { color: #e87a6a; border-color: rgba(232,122,106,0.3); background: rgba(232,122,106,0.08); }
+.day-pts { font-size: 11px; font-weight: 500; color: rgba(255,255,255,0.4); }
+.day-arrow { font-size: 14px; color: rgba(255,255,255,0.2); padding-right: 1rem; transition: color 0.15s, transform 0.15s; text-align: center; }
+.day-row:hover .day-arrow { color: var(--accent); transform: translateX(3px); }
+
+#task-panel { display: none; position: relative; z-index: 1; min-height: 100vh; }
+#task-panel.show { display: block; }
+
+.task-nav { background: rgba(0,0,0,0.6); backdrop-filter: blur(8px); border-bottom: 1px solid var(--border-dark); padding: 0.75rem 1.5rem; display: flex; align-items: center; gap: 1rem; position: sticky; top: 0; z-index: 100; }
+.back-btn { font-family: var(--sans); font-size: 12px; font-weight: 500; color: rgba(255,255,255,0.5); background: none; border: 1px solid var(--border-dark); border-radius: 6px; padding: 5px 12px; cursor: pointer; transition: color 0.15s, border-color 0.15s; letter-spacing: 0.04em; }
+.back-btn:hover { color: var(--white); border-color: rgba(255,255,255,0.3); }
+.task-nav-title { font-size: 13px; font-weight: 500; color: rgba(255,255,255,0.6); }
+.task-nav-day { font-size: 11px; color: var(--accent); font-weight: 500; margin-left: auto; letter-spacing: 0.06em; }
+
+.day-panel { display: none; }
+.day-panel.active { display: block; }
+
+/* ===== SHARED TASK STYLES ===== */
+.task-wrap {
+  --border: #d8d4ce; --card: #ffffff; --white-t: #f7f5f0;
+  --correct: #2d6a4f; --correct-bg: #e8f5ee; --wrong: #9b2335; --wrong-bg: #fdecea;
+  background: var(--white-t); color: #0e0e0e; min-height: calc(100vh - 56px);
+}
+.task-wrap .header { background: #0e0e0e; color: #f7f5f0; padding: 1.75rem 2rem; display: flex; align-items: flex-end; justify-content: space-between; gap: 2rem; }
+.task-wrap .header-tag { font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #c8401a; margin-bottom: 0.4rem; }
+.task-wrap .header-title { font-family: var(--serif); font-size: clamp(22px, 3.5vw, 36px); line-height: 1.1; color: #f7f5f0; }
+.task-wrap .header-sub { font-size: 13px; color: #999; margin-top: 0.4rem; font-weight: 300; }
+.task-wrap .header-meta { text-align: right; flex-shrink: 0; }
+.task-wrap .meta-label { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #666; }
+.task-wrap .meta-value { font-size: 18px; font-weight: 500; color: #f7f5f0; margin-bottom: 0.4rem; }
+.task-wrap .main { max-width: 780px; margin: 0 auto; padding: 2.5rem 2rem 4rem; }
+.task-wrap .section-label { font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #c8401a; margin-bottom: 0.65rem; }
+.task-wrap .section-title { font-family: var(--serif); font-size: clamp(20px, 2.5vw, 28px); line-height: 1.3; margin-bottom: 1.25rem; }
+.task-wrap .card { background: #ffffff; border: 1px solid #d8d4ce; border-radius: 10px; padding: 1.25rem; margin-bottom: 1rem; }
+.task-wrap .card-label { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #6b6560; margin-bottom: 0.6rem; }
+.task-wrap .card-body { font-size: 14px; font-weight: 300; line-height: 1.7; }
+.task-wrap label { display: block; font-size: 13px; font-weight: 500; margin-bottom: 0.45rem; color: #0e0e0e; }
+.task-wrap .sublabel { font-size: 12px; font-weight: 300; color: #6b6560; margin-bottom: 0.65rem; }
+.task-wrap input[type="text"], .task-wrap textarea, .task-wrap select { width: 100%; font-family: var(--sans); font-size: 14px; font-weight: 300; border: 1px solid #d8d4ce; border-radius: 8px; padding: 9px 13px; background: #ffffff; color: #0e0e0e; outline: none; transition: border-color 0.15s; }
+.task-wrap input[type="text"]:focus, .task-wrap textarea:focus, .task-wrap select:focus { border-color: #0e0e0e; }
+.task-wrap textarea { resize: vertical; line-height: 1.6; }
+.task-wrap .form-group { margin-bottom: 1.1rem; }
+.task-wrap .btn { font-family: var(--sans); font-size: 13px; font-weight: 500; letter-spacing: 0.04em; padding: 9px 22px; border-radius: 6px; border: none; cursor: pointer; transition: opacity 0.15s, transform 0.1s; }
+.task-wrap .btn:active { transform: scale(0.97); }
+.task-wrap .btn-primary { background: #0e0e0e; color: #f7f5f0; }
+.task-wrap .btn-primary:hover { opacity: 0.85; }
+.task-wrap .btn-primary:disabled { opacity: 0.3; cursor: default; }
+.task-wrap .btn-ghost { background: transparent; color: #6b6560; border: 1px solid #d8d4ce; }
+.task-wrap .loading { display: none; align-items: center; gap: 10px; font-size: 14px; color: #6b6560; margin-top: 1rem; }
+.task-wrap .loading.show { display: flex; }
+.task-wrap .spinner { width: 16px; height: 16px; border: 2px solid #d8d4ce; border-top-color: #c8401a; border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; }
+.task-wrap .result-card { border-radius: 10px; padding: 1.5rem; margin-top: 1.5rem; border: 1px solid #d8d4ce; display: none; }
+.task-wrap .result-card.show { display: block; }
+.task-wrap .result-score-row { display: flex; align-items: baseline; gap: 8px; margin-bottom: 1rem; }
+.task-wrap .result-score { font-family: var(--serif); font-size: 48px; line-height: 1; }
+.task-wrap .result-denom { font-size: 20px; color: #6b6560; font-family: var(--serif); }
+.task-wrap .score-row { display: flex; justify-content: space-between; font-size: 13px; padding: 6px 0; border-bottom: 1px solid #d8d4ce; gap: 1rem; }
+.task-wrap .score-row:last-child { border-bottom: none; font-weight: 500; }
+.task-wrap .score-detail { text-align: right; color: #6b6560; font-weight: 300; }
+.task-wrap .result-verdict { font-size: 14px; font-weight: 300; line-height: 1.6; margin-top: 0.75rem; }
+.task-wrap .info-box { background: #eef4fb; border: 1px solid #b8d0e8; border-radius: 8px; padding: 1rem 1.25rem; font-size: 13px; font-weight: 300; line-height: 1.6; color: #1a4a7a; margin: 1rem 0; }
+.task-wrap .info-box strong { font-weight: 500; }
+.task-wrap .warning-box { background: #f0e8e4; border: 1px solid #e0b8a8; border-radius: 8px; padding: 1rem 1.25rem; font-size: 13px; font-weight: 300; line-height: 1.6; color: #7a2010; margin: 1rem 0; }
+.task-wrap .warning-box strong { font-weight: 500; }
+.task-wrap .steps { margin: 1rem 0; }
+.task-wrap .step { display: flex; gap: 1rem; padding: 0.75rem 0; border-bottom: 1px solid #d8d4ce; }
+.task-wrap .step:last-child { border-bottom: none; }
+.task-wrap .step-num { font-family: var(--serif); font-size: 20px; color: #c8401a; flex-shrink: 0; min-width: 24px; }
+.task-wrap .step-text { font-size: 14px; font-weight: 300; line-height: 1.6; padding-top: 2px; }
+.task-wrap .step-text strong { font-weight: 500; }
+.task-wrap .rubric-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 1rem 0; }
+.task-wrap .rubric-item { background: #ffffff; border: 1px solid #d8d4ce; border-radius: 8px; padding: 1rem; }
+.task-wrap .rubric-crit { font-size: 12px; font-weight: 500; margin-bottom: 2px; }
+.task-wrap .rubric-pts { font-size: 11px; color: #c8401a; font-weight: 500; margin-bottom: 4px; }
+.task-wrap .rubric-desc { font-size: 12px; font-weight: 300; color: #6b6560; line-height: 1.5; }
+
+/* Day 1 */
+.task-wrap .q-number { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: #c8401a; margin-bottom: 1rem; }
+.task-wrap .q-text { font-family: var(--serif); font-size: clamp(18px, 2.5vw, 24px); line-height: 1.35; color: #0e0e0e; margin-bottom: 1.75rem; }
+.task-wrap .options { display: flex; flex-direction: column; gap: 9px; margin-bottom: 1.75rem; }
+.task-wrap .option { display: flex; align-items: flex-start; gap: 13px; padding: 0.9rem 1.1rem; border: 1px solid #d8d4ce; border-radius: 8px; background: #ffffff; cursor: pointer; transition: border-color 0.15s, background 0.15s, transform 0.1s; text-align: left; width: 100%; font-family: var(--sans); }
+.task-wrap .option:hover:not(.locked) { border-color: #0e0e0e; transform: translateX(3px); }
+.task-wrap .option.selected { border-color: #0e0e0e; background: #f5f3ef; }
+.task-wrap .option.correct { border-color: #2d6a4f; background: #e8f5ee; }
+.task-wrap .option.wrong { border-color: #9b2335; background: #fdecea; }
+.task-wrap .option.locked { cursor: default; }
+.task-wrap .opt-letter { font-size: 12px; font-weight: 500; letter-spacing: 0.06em; color: #6b6560; min-width: 18px; padding-top: 1px; flex-shrink: 0; }
+.task-wrap .option.correct .opt-letter { color: #2d6a4f; }
+.task-wrap .option.wrong .opt-letter { color: #9b2335; }
+.task-wrap .opt-text { font-size: 14px; line-height: 1.5; color: #0e0e0e; font-weight: 300; }
+.task-wrap .feedback { display: none; padding: 0.9rem 1.1rem; border-radius: 8px; margin-bottom: 1.25rem; font-size: 13px; line-height: 1.6; border-left: 3px solid; }
+.task-wrap .feedback.show { display: block; }
+.task-wrap .feedback.correct-fb { background: #e8f5ee; border-color: #2d6a4f; color: #2d6a4f; }
+.task-wrap .feedback.wrong-fb { background: #fdecea; border-color: #9b2335; color: #9b2335; }
+.task-wrap .feedback strong { font-weight: 500; display: block; margin-bottom: 3px; }
+.task-wrap .feedback p { color: #0e0e0e; font-weight: 300; }
+.task-wrap .nav { display: flex; justify-content: space-between; align-items: center; }
+.task-wrap .skip-note { font-size: 12px; color: #6b6560; font-weight: 300; }
+.task-wrap .progress-wrap { background: #1a1a1a; padding: 0.6rem 2rem; display: flex; align-items: center; gap: 1rem; }
+.task-wrap .progress-bar { flex: 1; height: 3px; background: #333; border-radius: 2px; overflow: hidden; }
+.task-wrap .progress-fill { height: 100%; background: #c8401a; border-radius: 2px; transition: width 0.4s ease; width: 0%; }
+.task-wrap .progress-text { font-size: 12px; color: #666; min-width: 60px; text-align: right; }
+.task-wrap .question-card { display: none; animation: fadeUp 0.3s ease forwards; }
+.task-wrap .question-card.active { display: block; }
+.task-wrap .results { display: none; animation: fadeUp 0.4s ease forwards; }
+.task-wrap .results.show { display: block; }
+.task-wrap .results-header { text-align: center; padding: 2.5rem 0 2rem; border-bottom: 1px solid #d8d4ce; margin-bottom: 2rem; }
+.task-wrap .results-score { font-family: var(--serif); font-size: clamp(56px, 10vw, 90px); line-height: 1; color: #0e0e0e; }
+.task-wrap .results-denom { font-size: 26px; color: #6b6560; font-family: var(--serif); }
+.task-wrap .results-label { font-size: 12px; letter-spacing: 0.1em; text-transform: uppercase; color: #6b6560; margin-top: 0.4rem; }
+.task-wrap .results-verdict { font-family: var(--serif); font-size: 20px; margin-top: 1.25rem; }
+.task-wrap .score-band { display: inline-block; padding: 3px 12px; border-radius: 99px; font-size: 12px; font-weight: 500; margin-top: 0.6rem; border: 1px solid; }
+.task-wrap .band-gold { background: #fef9e7; color: #8a6d00; border-color: #f0d060; }
+.task-wrap .band-silver { background: #f0f4f8; color: #3d566e; border-color: #b0c4d8; }
+.task-wrap .band-bronze { background: #f0e8e4; color: #c8401a; border-color: #e8c0b0; }
+.task-wrap .band-low { background: #f8f8f8; color: #6b6560; border-color: #d8d4ce; }
+.task-wrap .review-title { font-size: 11px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: #6b6560; margin-bottom: 1rem; }
+.task-wrap .review-item { padding: 1.1rem; border: 1px solid #d8d4ce; border-radius: 8px; margin-bottom: 9px; background: #ffffff; }
+.task-wrap .review-item.r-correct { border-left: 3px solid #2d6a4f; }
+.task-wrap .review-item.r-wrong { border-left: 3px solid #9b2335; }
+.task-wrap .review-q { font-size: 14px; font-weight: 500; margin-bottom: 7px; line-height: 1.4; }
+.task-wrap .review-ans { font-size: 13px; font-weight: 300; }
+.task-wrap .review-ans .your { color: #9b2335; }
+.task-wrap .review-ans .correct-a { color: #2d6a4f; font-weight: 500; }
+.task-wrap .review-exp { font-size: 12px; color: #6b6560; margin-top: 6px; font-weight: 300; line-height: 1.5; }
+.task-wrap .badge-correct { font-size: 11px; background: #e8f5ee; color: #2d6a4f; padding: 2px 8px; border-radius: 99px; font-weight: 500; float: right; }
+.task-wrap .badge-wrong { font-size: 11px; background: #fdecea; color: #9b2335; padding: 2px 8px; border-radius: 99px; font-weight: 500; float: right; }
+.task-wrap .intro { animation: fadeUp 0.3s ease forwards; }
+.task-wrap .intro-body { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin: 1.5rem 0; }
+.task-wrap .intro-stat { padding: 1.1rem; border: 1px solid #d8d4ce; border-radius: 8px; background: #ffffff; }
+.task-wrap .intro-stat-label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; color: #6b6560; margin-bottom: 4px; }
+.task-wrap .intro-stat-val { font-family: var(--serif); font-size: 26px; color: #0e0e0e; }
+.task-wrap .intro-stat-sub { font-size: 12px; color: #6b6560; font-weight: 300; margin-top: 2px; }
+.task-wrap .intro-rules { margin: 1.25rem 0 1.75rem; }
+.task-wrap .intro-rule { font-size: 14px; font-weight: 300; color: #6b6560; padding: 7px 0; border-bottom: 1px solid #d8d4ce; display: flex; gap: 10px; }
+.task-wrap .intro-rule:last-child { border-bottom: none; }
+.task-wrap .rule-dot-w { color: #c8401a; font-size: 16px; flex-shrink: 0; }
+.task-wrap .restart-wrap { text-align: center; margin-top: 2rem; padding-top: 1.75rem; border-bottom: 1px solid #d8d4ce; }
+
+/* Day 3 */
+.task-wrap .doc-box { background: #fffef9; border: 1px solid #e0d8c8; border-radius: 10px; padding: 1.75rem; margin: 1.25rem 0; font-size: 14px; font-weight: 300; line-height: 1.8; }
+.task-wrap .doc-box h3 { font-family: var(--serif); font-size: 17px; margin-bottom: 0.4rem; }
+.task-wrap .doc-box .doc-meta { font-size: 12px; color: #6b6560; margin-bottom: 1.25rem; padding-bottom: 0.85rem; border-bottom: 1px solid #d8d4ce; }
+.task-wrap .doc-box p { margin-bottom: 1rem; }
+.task-wrap .doc-box p:last-child { margin-bottom: 0; }
+.task-wrap .difficulty-grid { display: grid; grid-template-columns: repeat(5,1fr); gap: 7px; margin: 1rem 0; }
+.task-wrap .diff-item { border: 1px solid #d8d4ce; border-radius: 8px; padding: 0.65rem; text-align: center; background: #ffffff; }
+.task-wrap .diff-num { font-family: var(--serif); font-size: 20px; color: #c8401a; }
+.task-wrap .diff-label { font-size: 10px; color: #6b6560; margin-top: 2px; font-weight: 300; }
+.task-wrap .error-inputs { margin: 1.25rem 0; }
+.task-wrap .error-input-group { margin-bottom: 0.85rem; }
+.task-wrap .error-label { font-size: 12px; font-weight: 500; margin-bottom: 4px; display: flex; align-items: center; gap: 8px; }
+.task-wrap .err-badge { font-size: 10px; padding: 2px 8px; border-radius: 99px; border: 1px solid; }
+.task-wrap .err-easy { background: #e8f5ee; color: #2d6a4f; border-color: #2d6a4f; }
+.task-wrap .err-med { background: #fef9e7; color: #8a6d00; border-color: #c8a000; }
+.task-wrap .err-hard { background: #fdecea; color: #9b2335; border-color: #9b2335; }
+.task-wrap .score-row.deduct { color: #9b2335; }
+.task-wrap .answer-reveal { margin-top: 1.25rem; padding-top: 1.25rem; border-top: 1px solid #d8d4ce; }
+.task-wrap .answer-item { padding: 0.65rem 0; border-bottom: 1px solid #d8d4ce; font-size: 13px; line-height: 1.6; }
+.task-wrap .answer-item:last-child { border-bottom: none; }
+.task-wrap .answer-item strong { font-weight: 500; display: block; margin-bottom: 2px; }
+
+/* Day 4 */
+.task-wrap .bad-email { background: #fffef9; border: 1px solid #e0d8c8; border-radius: 10px; padding: 1.5rem; margin: 1.25rem 0; font-size: 14px; font-weight: 300; line-height: 1.8; }
+.task-wrap .email-field { font-size: 12px; color: #6b6560; margin-bottom: 3px; }
+.task-wrap .email-field span { color: #0e0e0e; font-weight: 400; }
+.task-wrap .email-divider { border: none; border-top: 1px solid #d8d4ce; margin: 0.75rem 0; }
+.task-wrap .email-body { font-size: 14px; font-weight: 300; line-height: 1.8; color: #0e0e0e; }
+
+/* Day 5 */
+.task-wrap .weak-prompt { background: #fff8f6; border: 1px dashed #e0a898; border-radius: 8px; padding: 1.1rem 1.4rem; font-family: var(--serif); font-size: 20px; color: #9b4030; margin: 1rem 0; text-align: center; }
+.task-wrap .passage-box { background: #fffef9; border: 1px solid #e0d8c8; border-radius: 10px; padding: 1.5rem; margin: 1.25rem 0; font-size: 14px; font-weight: 300; line-height: 1.8; }
+.task-wrap .passage-box h4 { font-family: var(--serif); font-size: 15px; font-weight: 400; margin-bottom: 0.85rem; color: #6b6560; }
+.task-wrap .techniques-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 7px; margin: 1rem 0; }
+.task-wrap .technique { background: #ffffff; border: 1px solid #d8d4ce; border-radius: 8px; padding: 0.75rem; }
+.task-wrap .technique-name { font-size: 12px; font-weight: 500; margin-bottom: 3px; }
+.task-wrap .technique-eg { font-size: 11px; font-weight: 300; color: #6b6560; line-height: 1.4; }
+.task-wrap .technique-checklist { display: flex; flex-wrap: wrap; gap: 8px; margin: 0.65rem 0 1.1rem; }
+.task-wrap .tech-check { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 300; }
+.task-wrap .tech-check input[type="checkbox"] { width: 15px; height: 15px; accent-color: #c8401a; cursor: pointer; }
+
+/* Day 6 */
+.task-wrap .target-doc { background: #fffef9; border: 2px solid #c8401a; border-radius: 10px; padding: 1.75rem; margin: 1.25rem 0; }
+.task-wrap .target-label { font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #c8401a; margin-bottom: 0.85rem; }
+.task-wrap .target-doc h3 { font-family: var(--serif); font-size: 17px; margin-bottom: 0.4rem; }
+.task-wrap .target-doc .doc-meta { font-size: 12px; color: #6b6560; margin-bottom: 1.1rem; padding-bottom: 0.85rem; border-bottom: 1px solid #d8d4ce; }
+.task-wrap .target-doc p { font-size: 14px; font-weight: 300; line-height: 1.8; margin-bottom: 1rem; }
+.task-wrap .target-doc p:last-child { margin-bottom: 0; }
+
+/* Day 7 */
+.task-wrap .weak-prompt-box { background: #fff8f6; border: 1px dashed #e0a898; border-radius: 10px; padding: 1.25rem; margin: 1.25rem 0; }
+.task-wrap .weak-label { font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: #c8401a; margin-bottom: 0.65rem; }
+.task-wrap .weak-text { font-size: 14px; font-weight: 300; line-height: 1.7; font-style: italic; }
+.task-wrap .weak-meta { font-size: 12px; color: #6b6560; margin-top: 0.65rem; }
+.task-wrap .divider { border: none; border-top: 1px solid #d8d4ce; margin: 1.75rem 0; }
+
+/* Day 8 */
+.task-wrap .fn-selector { display: grid; grid-template-columns: repeat(4,1fr); gap: 9px; margin: 1rem 0 1.25rem; }
+.task-wrap .fn-btn { padding: 0.9rem; border: 1px solid #d8d4ce; border-radius: 8px; background: #ffffff; cursor: pointer; text-align: center; transition: all 0.15s; font-family: var(--sans); }
+.task-wrap .fn-btn:hover { border-color: #0e0e0e; }
+.task-wrap .fn-btn.active { border-color: #c8401a; background: #fff0ec; }
+.task-wrap .fn-btn-name { font-size: 13px; font-weight: 500; margin-bottom: 2px; }
+.task-wrap .fn-btn-desc { font-size: 11px; color: #6b6560; font-weight: 300; }
+.task-wrap .question-reveal { background: #fffef9; border: 2px solid #c8401a; border-radius: 10px; padding: 1.25rem; margin: 1.25rem 0; display: none; }
+.task-wrap .question-reveal.show { display: block; }
+.task-wrap .q-from { font-size: 11px; font-weight: 500; letter-spacing: 0.08em; text-transform: uppercase; color: #c8401a; margin-bottom: 0.65rem; }
+
+/* Day 9 */
+.task-wrap .examples-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin: 1rem 0; }
+.task-wrap .example-item { background: #ffffff; border: 1px solid #d8d4ce; border-radius: 8px; padding: 0.75rem 0.9rem; font-size: 13px; font-weight: 300; line-height: 1.5; }
+.task-wrap .example-item strong { font-weight: 500; display: block; margin-bottom: 2px; font-size: 12px; }
+.task-wrap .char-count { font-size: 11px; color: #6b6560; text-align: right; margin-top: 4px; }
+
+/* Day 10 */
+.task-wrap .finale-banner { background: #1a1208; border-bottom: 1px solid #3a2a10; padding: 0.75rem 2rem; display: flex; align-items: center; gap: 1rem; }
+.task-wrap .finale-text { font-size: 13px; color: #c8a050; font-weight: 300; }
+.task-wrap .finale-text strong { font-weight: 500; color: #e8c070; }
+.task-wrap .example-box { background: #fffef9; border: 1px solid #e0d8c8; border-radius: 10px; padding: 1.25rem; margin: 1rem 0; }
+.task-wrap .example-label { font-size: 10px; font-weight: 500; letter-spacing: 0.1em; text-transform: uppercase; color: #6b6560; margin-bottom: 0.65rem; }
+.task-wrap .example-body { font-size: 13px; font-weight: 300; line-height: 1.7; }
+.task-wrap .completion-badge { background: #1a1208; border-radius: 10px; padding: 1.5rem; margin-top: 1.5rem; text-align: center; display: none; }
+.task-wrap .completion-badge.show { display: block; }
+.task-wrap .badge-title { font-family: var(--serif); font-size: 22px; color: #e8c070; margin-bottom: 0.5rem; }
+.task-wrap .badge-sub { font-size: 13px; color: #a08050; font-weight: 300; }
+
+/* Day 2 goal box */
+.task-wrap .goal-box { background: #fffef9; border: 2px solid #c8401a; border-radius: 10px; padding: 1.25rem 1.5rem; margin: 1.25rem 0; }
+.task-wrap .goal-label { font-size: 10px; font-weight: 500; letter-spacing: 0.12em; text-transform: uppercase; color: #c8401a; margin-bottom: 0.5rem; }
+.task-wrap .goal-text { font-family: var(--serif); font-size: 18px; line-height: 1.4; }
+.task-wrap .goal-note { font-size: 13px; font-weight: 300; color: #6b6560; margin-top: 0.65rem; line-height: 1.6; }
+
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes fadeUp { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: translateY(0); } }
+
+@media(max-width:640px) {
+  .home-hero { padding: 2.5rem 1.5rem 2rem; }
+  .rules-strip, .server-notice { padding-left: 1.5rem; padding-right: 1.5rem; }
+  .grid-section { padding: 0 1.5rem 3rem; }
+  .day-row { grid-template-columns: 55px 1fr auto 28px; }
+  .day-meta { min-width: 90px; padding: 0.85rem 0.75rem; }
+  .task-wrap .rubric-grid, .task-wrap .intro-body { grid-template-columns: 1fr; }
+  .task-wrap .techniques-grid, .task-wrap .fn-selector { grid-template-columns: 1fr 1fr; }
+  .task-wrap .difficulty-grid { grid-template-columns: 1fr 1fr; }
+  .task-wrap .examples-grid { grid-template-columns: 1fr; }
+  .task-wrap .header { padding: 1.25rem 1.5rem; flex-direction: column; align-items: flex-start; }
+  .task-wrap .main { padding: 2rem 1.25rem 3rem; }
+}
+</style>
+</head>
+<body>
+<div class="top-line"></div>
+
+<!-- HOME SCREEN -->
+<div id="home-screen">
+  <div class="home-hero">
+    <div class="hero-eyebrow">Apollo Global Management</div>
+    <h1 class="hero-title">Apollo AI<br><em>Olympics</em></h1>
+    <p class="hero-sub">Ten days. Ten tasks. Four functions competing. One goal — to make you meaningfully faster, sharper, and more capable with AI.</p>
+    <div class="hero-stats">
+      <div class="stat"><div class="stat-val">10</div><div class="stat-label">Days</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><div class="stat-val">240</div><div class="stat-label">Max points</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><div class="stat-val">4</div><div class="stat-label">Functions</div></div>
+      <div class="stat-divider"></div>
+      <div class="stat"><div class="stat-val">+5</div><div class="stat-label">Speed bonus / day</div></div>
+    </div>
+  </div>
+  <div class="rules-strip">
+    <div class="rule"><span class="rule-dot"></span>One task per day — complete before midnight</div>
+    <div class="rule"><span class="rule-dot"></span>Use Claude or ChatGPT for all AI tasks</div>
+    <div class="rule"><span class="rule-dot"></span>Day 1 quiz: no AI tools allowed</div>
+    <div class="rule"><span class="rule-dot"></span>Submit your own work</div>
+  </div>
+  <div class="server-notice">
+    <div class="notice-box">
+      <div class="notice-icon"></div>
+      <div class="notice-text"><strong>Days 2–10 require the scoring server.</strong> Run <code>node server.js</code> before attempting any scored task. Day 1 works without it.</div>
+    </div>
+  </div>
+  <div class="grid-section">
+    <div class="grid-label">All tasks</div>
+    <div class="days-grid">
+      <div class="day-row" onclick="showDay(1)">
+        <div class="day-num">1</div>
+        <div class="day-content"><div class="day-title">AI Literacy Quiz</div><div class="day-desc">10 questions on AI fundamentals — no AI tools allowed. Tests what you already know.</div></div>
+        <div class="day-meta"><span class="day-badge badge-beginner">Beginner</span><span class="day-pts">10 pts</span></div>
+        <div class="day-arrow">→</div>
+      </div>
+      <div class="day-row" onclick="showDay(2)">
+        <div class="day-num">2</div>
+        <div class="day-content"><div class="day-title">Write Your First Prompt</div><div class="day-desc">Write your own prompt to explain your job to a 10-year-old. Both your prompt and output are scored.</div></div>
+        <div class="day-meta"><span class="day-badge badge-beginner">Beginner</span><span class="day-pts">10 pts</span></div>
+        <div class="day-arrow">→</div>
+      </div>
+      <div class="day-row" onclick="showDay(3)">
+        <div class="day-num">3</div>
+        <div class="day-content"><div class="day-title">Spot the Errors</div><div class="day-desc">Use AI to find 5 planted errors in a document. False positives cost points. Answer key revealed at end.</div></div>
+        <div class="day-meta"><span class="day-badge badge-beginner">Beginner</span><span class="day-pts">10 pts</span></div>
+        <div class="day-arrow">→</div>
+      </div>
+      <div class="day-row" onclick="showDay(4)">
+        <div class="day-num">4</div>
+        <div class="day-content"><div class="day-title">Rewrite This Terrible Email</div><div class="day-desc">A real howler of an email. Use AI to make it clear, professional, and under 100 words.</div></div>
+        <div class="day-meta"><span class="day-badge badge-beginner">Beginner</span><span class="day-pts">10 pts</span></div>
+        <div class="day-arrow">→</div>
+      </div>
+      <div class="day-row" onclick="showDay(5)">
+        <div class="day-num">5</div>
+        <div class="day-content"><div class="day-title">Build a Better Prompt</div><div class="day-desc">Transform a vague one-liner into something powerful using 3+ prompt engineering techniques.</div></div>
+        <div class="day-meta"><span class="day-badge badge-intermediate">Intermediate</span><span class="day-pts">20 pts</span></div>
+        <div class="day-arrow">→</div>
+      </div>
+      <div class="day-row" onclick="showDay(6)">
+        <div class="day-num">6</div>
+        <div class="day-content"><div class="day-title">Reverse the Output</div><div class="day-desc">You're shown a finished AI document — no prompt given. Reconstruct the prompt that produced it.</div></div>
+        <div class="day-meta"><span class="day-badge badge-intermediate">Intermediate</span><span class="day-pts">20 pts</span></div>
+        <div class="day-arrow">→</div>
+      </div>
+      <div class="day-row" onclick="showDay(7)">
+        <div class="day-num">7</div>
+        <div class="day-content"><div class="day-title">Prompt Relay</div><div class="day-desc">Receive a weak admin prompt, improve it, run both, and submit. Scored on the improvement delta.</div></div>
+        <div class="day-meta"><span class="day-badge badge-intermediate">Intermediate</span><span class="day-pts">20 pts</span></div>
+        <div class="day-arrow">→</div>
+      </div>
+      <div class="day-row" onclick="showDay(8)">
+        <div class="day-num">8</div>
+        <div class="day-content"><div class="day-title">Cross-Function Translation</div><div class="day-desc">Answer a question from outside your function using AI. Then validate your answer critically.</div></div>
+        <div class="day-meta"><span class="day-badge badge-advanced">Advanced</span><span class="day-pts">30 pts</span></div>
+        <div class="day-arrow">→</div>
+      </div>
+      <div class="day-row" onclick="showDay(9)">
+        <div class="day-num">9</div>
+        <div class="day-content"><div class="day-title">Build Something Useful</div><div class="day-desc">Use AI to build a real, role-specific work artefact across multiple prompts. Show your iteration.</div></div>
+        <div class="day-meta"><span class="day-badge badge-advanced">Advanced</span><span class="day-pts">30 pts</span></div>
+        <div class="day-arrow">→</div>
+      </div>
+      <div class="day-row finale" onclick="showDay(10)">
+        <div class="day-num">10</div>
+        <div class="day-content"><div class="day-title">The Teach-Back</div><div class="day-desc">Write a how-to guide teaching one AI technique to a complete beginner. The final challenge.</div></div>
+        <div class="day-meta"><span class="day-badge badge-advanced">Advanced</span><span class="day-pts">30 pts</span></div>
+        <div class="day-arrow">→</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- TASK PANEL -->
+<div id="task-panel">
+  <div class="task-nav">
+    <button class="back-btn" onclick="showHome()">← All tasks</button>
+    <span class="task-nav-title" id="navTitle"></span>
+    <span class="task-nav-day" id="navDay"></span>
+  </div>
+  <div id="task-panels-container">
+
+    <!-- DAY 1 -->
+    <div class="day-panel" id="day-1-panel">
+      <div class="task-wrap">
+        <div class="header">
+          <div class="header-left">
+            <div class="header-tag">Apollo AI Olympics · Day 1</div>
+            <div class="header-title">AI Literacy Quiz</div>
+            <div class="header-sub">No AI tools allowed — this tests what you already know</div>
+          </div>
+          <div class="header-meta">
+            <div class="meta-label">Questions</div><div class="meta-value">10</div>
+            <div class="meta-label">Max score</div><div class="meta-value">10 pts</div>
+          </div>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-bar"><div class="progress-fill" id="progressFill"></div></div>
+          <div class="progress-text" id="progressText">0 / 10</div>
+        </div>
+        <div class="main">
+          <div class="intro" id="introScreen">
+            <div class="q-number">Before you begin</div>
+            <div class="q-text">Ten questions on AI fundamentals — no right or wrong experience level required.</div>
+            <div class="intro-body">
+              <div class="intro-stat"><div class="intro-stat-label">Points</div><div class="intro-stat-val">1 pt</div><div class="intro-stat-sub">per correct answer</div></div>
+              <div class="intro-stat"><div class="intro-stat-label">No penalty</div><div class="intro-stat-val">0 pts</div><div class="intro-stat-sub">for wrong answers</div></div>
+              <div class="intro-stat"><div class="intro-stat-label">No AI tools</div><div class="intro-stat-val">—</div><div class="intro-stat-sub">answer from memory</div></div>
+              <div class="intro-stat"><div class="intro-stat-label">One attempt</div><div class="intro-stat-val">—</div><div class="intro-stat-sub">answers lock on submit</div></div>
+            </div>
+            <div class="intro-rules">
+              <div class="intro-rule"><span class="rule-dot-w">—</span><span>Read each question carefully before selecting an answer</span></div>
+              <div class="intro-rule"><span class="rule-dot-w">—</span><span>Once you click an option, it locks — you cannot change it</span></div>
+              <div class="intro-rule"><span class="rule-dot-w">—</span><span>Explanations are shown after each answer</span></div>
+              <div class="intro-rule"><span class="rule-dot-w">—</span><span>Your full review and score appear at the end</span></div>
+            </div>
+            <button class="btn btn-primary" onclick="startQuiz()">Start quiz</button>
+          </div>
+          <div id="quizScreen" style="display:none;"><div id="questionCards"></div></div>
+          <div class="results" id="resultsScreen">
+            <div class="results-header">
+              <div class="results-label">Your score</div>
+              <div class="results-score" id="finalScore">0<span class="results-denom">/10</span></div>
+              <div class="results-verdict" id="finalVerdict"></div>
+              <div id="finalBand"></div>
+            </div>
+            <div class="review-title">Question review</div>
+            <div id="reviewList"></div>
+            <div class="restart-wrap"><button class="btn btn-ghost" onclick="restartQuiz()">Retake quiz</button></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 2 -->
+    <div class="day-panel" id="day-2-panel">
+      <div class="task-wrap">
+        <div class="header">
+          <div>
+            <div class="header-tag">Apollo AI Olympics · Day 2</div>
+            <div class="header-title">Write Your First Prompt</div>
+            <div class="header-sub">You write the prompt — then submit it along with the AI output</div>
+          </div>
+          <div class="header-meta">
+            <div class="meta-label">Max score</div><div class="meta-value">10 pts</div>
+            <div class="meta-label">Difficulty</div><div class="meta-value" style="font-size:14px;color:#aaa;">Beginner</div>
+          </div>
+        </div>
+        <div class="main">
+          <div class="section-label">Your task today</div>
+          <div class="section-title">Write a prompt that explains your job to a 10-year-old</div>
+          <div class="card"><div class="card-label">The challenge</div><div class="card-body">Your goal is below. You must write your own prompt from scratch — no template is provided. Take it to Claude or ChatGPT, run it, and submit both your prompt and the AI's output. Both are scored.</div></div>
+          <div class="goal-box">
+            <div class="goal-label">Your goal</div>
+            <div class="goal-text">Get an AI to explain what your job involves — in language a 10-year-old would understand — in exactly 3 sentences.</div>
+            <div class="goal-note">That's it. Now go write a prompt that achieves this. The quality of your prompt is scored separately from the quality of the output.</div>
+          </div>
+          <div class="card">
+            <div class="card-label">How to complete this</div>
+            <div class="steps">
+              <div class="step"><span class="step-num">1</span><span class="step-text"><strong>Write your prompt in the box below first</strong> — before opening Claude or ChatGPT</span></div>
+              <div class="step"><span class="step-num">2</span><span class="step-text">Open <strong>Claude (claude.ai)</strong> or <strong>ChatGPT (chat.openai.com)</strong> and run your prompt exactly as written</span></div>
+              <div class="step"><span class="step-num">3</span><span class="step-text">Paste the AI's full response into the output box</span></div>
+              <div class="step"><span class="step-num">4</span><span class="step-text">Submit — Claude will score both your prompt and the output it produced</span></div>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-label">Scoring rubric — 4 criteria, 10 points total</div>
+            <div class="rubric-grid">
+              <div class="rubric-item"><div class="rubric-crit">Prompt quality</div><div class="rubric-pts">up to 3 pts</div><div class="rubric-desc">Did your prompt give the AI context — job title, audience, format, constraints? Or was it vague like "explain my job simply"?</div></div>
+              <div class="rubric-item"><div class="rubric-crit">Clarity of output</div><div class="rubric-pts">up to 3 pts</div><div class="rubric-desc">Would a 10-year-old actually understand the AI's response? No jargon, plain language, concrete comparisons.</div></div>
+              <div class="rubric-item"><div class="rubric-crit">Accuracy of output</div><div class="rubric-pts">up to 2 pts</div><div class="rubric-desc">Does the output correctly describe what your job actually involves — not a generic description of your title?</div></div>
+              <div class="rubric-item"><div class="rubric-crit">Brevity</div><div class="rubric-pts">up to 2 pts</div><div class="rubric-desc">Is the output exactly 3 sentences? Did your prompt enforce this constraint clearly?</div></div>
+            </div>
+          </div>
+          <div class="warning-box"><strong>Think before you type:</strong> A prompt like "Explain what a fund controller does to a 10-year-old in exactly 3 sentences, using no financial jargon and at least one real-world analogy" will score much higher than "Explain my job simply." The AI only knows what you tell it.</div>
+          <div class="form-group"><label>Your job title</label><div class="sublabel">Helps Claude assess whether the output accurately describes your role</div><input type="text" id="d2_jobTitle" placeholder="e.g. Fund Controller, Tax Manager, IT Systems Analyst..."></div>
+          <div class="form-group"><label>Your prompt</label><div class="sublabel">Write this before opening Claude or ChatGPT — paste exactly what you sent to the AI</div><textarea id="d2_userPrompt" rows="5" placeholder="Write your prompt here..."></textarea></div>
+          <div class="form-group"><label>AI output</label><div class="sublabel">Paste the full response you received</div><textarea id="d2_aiOutput" rows="6" placeholder="Paste the AI's response here..."></textarea></div>
+          <div class="form-group"><label>Which tool did you use?</label><select id="d2_toolUsed"><option value="">Select...</option><option value="Claude">Claude (claude.ai)</option><option value="ChatGPT">ChatGPT (chat.openai.com)</option><option value="Both">Both — I compared them</option></select></div>
+          <button class="btn btn-primary" onclick="submitDay2()">Submit for scoring</button>
+          <div class="loading" id="d2_loading"><div class="spinner"></div><span>Claude is scoring your prompt and output...</span></div>
+          <div class="result-card" id="d2_result">
+            <div class="section-label">Your result</div>
+            <div class="result-score-row"><div class="result-score" id="d2_score">—</div><div class="result-denom">/10</div></div>
+            <div id="d2_breakdown"></div>
+            <div class="result-verdict" id="d2_verdict"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 3 -->
+    <div class="day-panel" id="day-3-panel">
+      <div class="task-wrap">
+        <div class="header">
+          <div>
+            <div class="header-tag">Apollo AI Olympics · Day 3</div>
+            <div class="header-title">Spot the Errors</div>
+            <div class="header-sub">Use AI as a critical reviewer — then verify what it found</div>
+          </div>
+          <div class="header-meta">
+            <div class="meta-label">Max score</div><div class="meta-value">10 pts</div>
+            <div class="meta-label">Difficulty</div><div class="meta-value" style="font-size:14px;color:#aaa;">Beginner</div>
+          </div>
+        </div>
+        <div class="main">
+          <div class="section-label">Your task today</div>
+          <div class="section-title">Find 5 planted errors in this document — using AI</div>
+          <div class="card"><div class="card-label">The challenge</div><div style="font-size:14px;font-weight:300;line-height:1.7;">The document below contains exactly <strong style="font-weight:500;">5 planted errors</strong> of escalating difficulty. Your job is to use Claude or ChatGPT to help you find them — then critically evaluate whether the AI actually caught them correctly.</div></div>
+          <div class="card">
+            <div class="card-label">Error types hidden in the document</div>
+            <div class="difficulty-grid">
+              <div class="diff-item"><div class="diff-num">1</div><div class="diff-label">Easy — obvious factual error</div></div>
+              <div class="diff-item"><div class="diff-num">2</div><div class="diff-label">Medium — internal inconsistency</div></div>
+              <div class="diff-item"><div class="diff-num">3</div><div class="diff-label">Medium — maths error</div></div>
+              <div class="diff-item"><div class="diff-num">4</div><div class="diff-label">Hard — fabricated statistic</div></div>
+              <div class="diff-item"><div class="diff-num">5</div><div class="diff-label">Hard — logic flaw across sections</div></div>
+            </div>
+          </div>
+          <div class="info-box"><strong>How to approach this:</strong> Copy the document below and paste it into Claude or ChatGPT with a prompt like: <em>"This document contains 5 errors. Please identify each one and explain why it's wrong."</em> Then read the AI's response carefully — did it find all 5? Did it flag anything that isn't actually an error?</div>
+          <div class="doc-box">
+            <h3>Q1 2024 Asset Management Industry Overview</h3>
+            <div class="doc-meta">Prepared by: Research Team &nbsp;·&nbsp; Date: 15 March 2024 &nbsp;·&nbsp; Classification: Internal</div>
+            <p>The global asset management industry reached approximately $115 trillion in assets under management (AUM) at the end of 2023, representing a recovery from the market declines seen in 2022. The industry is dominated by a small number of large players, with BlackRock remaining the world's largest asset manager with approximately $10 trillion in AUM.</p>
+            <p>Private markets continued to see strong interest from institutional investors throughout 2023. Private equity fundraising totalled approximately $1.2 trillion globally during the year, while private credit saw significant growth as banks retrenched from certain lending activities. The private credit market is now estimated at over $1.5 trillion in assets, having doubled in size since 2015.</p>
+            <p>Regulatory developments remained a key theme. The SEC's new marketing rule, which came into effect in November 2020, continued to require adjustments from managers regarding performance presentation and testimonial standards. In Europe, AIFMD II reached final agreement in 2023, introducing new requirements around liquidity management and loan origination funds. ESG disclosure requirements also tightened across multiple jurisdictions.</p>
+            <p>Fee compression continued to weigh on active managers. The average expense ratio for active equity mutual funds in the US fell to approximately 0.66% in 2023, down from 1.04% in 2013 — a decline of around 58 basis points over the decade. Passive vehicles continued to gain market share, with index funds and ETFs now accounting for over 50% of total US mutual fund and ETF assets.</p>
+            <p>Looking at workforce trends, the industry employed approximately 900,000 people in the United States as of 2023. Employee compensation remains the largest operating cost for most firms, typically representing 40–60% of total revenues. However, despite ongoing cost pressures, headcount at the five largest global asset managers collectively increased by an average of 12% between 2020 and 2023, driven largely by technology and compliance hiring. This expansion in headcount, combined with fee compression, meant that revenue per employee at these firms declined over the same period.</p>
+          </div>
+          <div class="warning-box"><strong>One submission only.</strong> Once you submit, your answers are locked. False positives — claiming something is an error when it isn't — cost 1 point each, capped at −3. Think before you submit.</div>
+          <div class="section-label" style="margin-top:2rem;">Your answers</div>
+          <div style="font-size:13px;font-weight:300;color:#6b6560;margin-bottom:1rem;">For each error, describe what it is and why it's wrong. If you think you've found a genuine error not in the list of 5, add it in Error 6.</div>
+          <div class="error-inputs">
+            <div class="error-input-group"><div class="error-label"><span>Error 1</span><span class="err-badge err-easy">Easy</span></div><textarea id="d3_err1" rows="2" placeholder="Describe the error and why it's wrong..."></textarea></div>
+            <div class="error-input-group"><div class="error-label"><span>Error 2</span><span class="err-badge err-med">Medium</span></div><textarea id="d3_err2" rows="2" placeholder="Describe the error and why it's wrong..."></textarea></div>
+            <div class="error-input-group"><div class="error-label"><span>Error 3</span><span class="err-badge err-med">Medium</span></div><textarea id="d3_err3" rows="2" placeholder="Describe the error and why it's wrong..."></textarea></div>
+            <div class="error-input-group"><div class="error-label"><span>Error 4</span><span class="err-badge err-hard">Hard</span></div><textarea id="d3_err4" rows="2" placeholder="Describe the error and why it's wrong..."></textarea></div>
+            <div class="error-input-group"><div class="error-label"><span>Error 5</span><span class="err-badge err-hard">Hard</span></div><textarea id="d3_err5" rows="2" placeholder="Describe the error and why it's wrong..."></textarea></div>
+            <div class="error-input-group"><div class="error-label"><span>Error 6 (optional)</span><span class="err-badge err-hard">Bonus +2 if genuine</span></div><textarea id="d3_err6" rows="2" placeholder="Any additional error you found?..."></textarea></div>
+          </div>
+          <button class="btn btn-primary" onclick="submitDay3()">Submit answers</button>
+          <div class="loading" id="d3_loading"><div class="spinner"></div><span>Checking your answers against the answer key...</span></div>
+          <div class="result-card" id="d3_result">
+            <div class="section-label">Your result</div>
+            <div class="result-score-row"><div class="result-score" id="d3_score">—</div><div class="result-denom">/10</div></div>
+            <div id="d3_breakdown"></div>
+            <div class="result-verdict" id="d3_verdict"></div>
+            <div class="answer-reveal" id="d3_reveal"><div class="section-label">The 5 planted errors</div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 4 -->
+    <div class="day-panel" id="day-4-panel">
+      <div class="task-wrap">
+        <div class="header">
+          <div>
+            <div class="header-tag">Apollo AI Olympics · Day 4</div>
+            <div class="header-title">Rewrite This Terrible Email</div>
+            <div class="header-sub">Use AI to fix it — Claude will judge the result</div>
+          </div>
+          <div class="header-meta">
+            <div class="meta-label">Max score</div><div class="meta-value">10 pts</div>
+            <div class="meta-label">Difficulty</div><div class="meta-value" style="font-size:14px;color:#aaa;">Beginner</div>
+          </div>
+        </div>
+        <div class="main">
+          <div class="section-label">Your task today</div>
+          <div class="section-title">Turn this mess into a professional email</div>
+          <div class="card"><div class="card-label">The challenge</div><div style="font-size:14px;font-weight:300;line-height:1.7;">The email below is badly written — vague, rambling, no clear ask, passive voice throughout. Use Claude or ChatGPT to rewrite it so it has: a clear subject line, one clear ask, is under 100 words, and uses a professional tone. <strong style="font-weight:500;">All 4 criteria must be met for full marks.</strong></div></div>
+          <div class="section-label" style="margin-top:2rem;">The original email</div>
+          <div class="bad-email">
+            <div class="email-field">From: <span>james.w@company.com</span></div>
+            <div class="email-field">To: <span>finance-team@company.com</span></div>
+            <div class="email-field">Subject: <span>stuff</span></div>
+            <hr class="email-divider">
+            <div class="email-body">Hi everyone,<br><br>So I was just thinking about the thing we discussed last time in the meeting, you know the one about the reports or whatever it was, and I was wondering if maybe someone could have a look at it when they get a chance because it seems like it might be something that needs to be done at some point before the end of the month or possibly before that even, not sure exactly. I think it was Sarah or maybe Tom who was going to do it but I'm not 100% sure on that to be honest. Anyway if someone could just sort of let me know what's happening with it that would be great, no rush or anything just when you get a moment. Also there might be some other stuff to discuss as well but we can probably do that later.<br><br>Thanks,<br>James</div>
+          </div>
+          <div class="card">
+            <div class="card-label">Scoring rubric — what Claude will judge</div>
+            <div class="rubric-grid">
+              <div class="rubric-item"><div class="rubric-crit">Clear subject line</div><div class="rubric-desc">The subject line must describe the actual purpose of the email — not "stuff" or "follow-up".</div></div>
+              <div class="rubric-item"><div class="rubric-crit">One clear ask</div><div class="rubric-desc">The email must make a single, specific, actionable request. No vague "let me know what's happening."</div></div>
+              <div class="rubric-item"><div class="rubric-crit">Under 100 words</div><div class="rubric-desc">Body text only (not counting subject line or sign-off). Must be concise.</div></div>
+              <div class="rubric-item"><div class="rubric-crit">Professional tone</div><div class="rubric-desc">Direct, respectful, clear. No filler phrases, hedging, or informalities.</div></div>
+            </div>
+          </div>
+          <div class="info-box"><strong>Suggested prompt to use:</strong><br>"Rewrite the following email so it has: (1) a specific subject line, (2) one clear and actionable request, (3) a body under 100 words, (4) a professional tone. Remove all vagueness and hedging. Here is the email: [paste email]"</div>
+          <div class="form-group"><label>Paste your rewritten email here</label><div class="sublabel">Include the subject line, body, and sign-off — exactly as the AI produced it</div><textarea id="d4_email" rows="10" placeholder="Subject: [your subject line]&#10;&#10;[email body]&#10;&#10;[sign-off]"></textarea></div>
+          <div class="form-group"><label>Prompt you used</label><div class="sublabel">Optional but good practice — paste what you sent to the AI</div><textarea id="d4_prompt" rows="3" placeholder="Paste your prompt here..."></textarea></div>
+          <button class="btn btn-primary" onclick="submitDay4()">Submit for scoring</button>
+          <div class="loading" id="d4_loading"><div class="spinner"></div><span>Claude is scoring your rewrite...</span></div>
+          <div class="result-card" id="d4_result">
+            <div class="section-label">Your result</div>
+            <div class="result-score-row"><div class="result-score" id="d4_score">—</div><div class="result-denom">/10</div></div>
+            <div id="d4_breakdown"></div>
+            <div class="result-verdict" id="d4_verdict"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 5 -->
+    <div class="day-panel" id="day-5-panel">
+      <div class="task-wrap">
+        <div class="header">
+          <div>
+            <div class="header-tag">Apollo AI Olympics · Day 5</div>
+            <div class="header-title">Build a Better Prompt</div>
+            <div class="header-sub">Take a terrible prompt and make it great — using at least 3 techniques</div>
+          </div>
+          <div class="header-meta">
+            <div class="meta-label">Max score</div><div class="meta-value">20 pts</div>
+            <div class="meta-label">Difficulty</div><div class="meta-value" style="font-size:14px;color:#aaa;">Intermediate</div>
+          </div>
+        </div>
+        <div class="main">
+          <div class="section-label">Your task today</div>
+          <div class="section-title">Upgrade this prompt using 3 or more techniques</div>
+          <div class="card">
+            <div class="card-label">The starting prompt — do not use this as-is</div>
+            <div class="weak-prompt">"Summarise this for me."</div>
+            <div style="font-size:13px;font-weight:300;color:#6b6560;margin-top:0.75rem;">This is deliberately vague. Your job is to transform it into a powerful prompt using the techniques below, then run it against the passage provided.</div>
+          </div>
+          <div class="card">
+            <div class="card-label">6 prompt engineering techniques — use at least 3</div>
+            <div class="techniques-grid">
+              <div class="technique"><div class="technique-name">Role</div><div class="technique-eg">e.g. "You are a senior analyst writing for a non-specialist audience..."</div></div>
+              <div class="technique"><div class="technique-name">Context</div><div class="technique-eg">e.g. "This will be shared with our CFO before the board meeting..."</div></div>
+              <div class="technique"><div class="technique-name">Format</div><div class="technique-eg">e.g. "Output as 3 bullet points, each under 20 words..."</div></div>
+              <div class="technique"><div class="technique-name">Constraints</div><div class="technique-eg">e.g. "Do not include any statistics. Keep it under 80 words..."</div></div>
+              <div class="technique"><div class="technique-name">Audience</div><div class="technique-eg">e.g. "Write for a reader with no finance background..."</div></div>
+              <div class="technique"><div class="technique-name">Examples</div><div class="technique-eg">e.g. "Here is an example of the style I want: [example]..."</div></div>
+            </div>
+          </div>
+          <div class="section-label">The passage to summarise</div>
+          <div class="passage-box">
+            <h4>Source passage — use this in your improved prompt</h4>
+            <p>Artificial intelligence is increasingly being adopted across financial services, with asset managers, banks, and insurers all experimenting with tools that can automate repetitive tasks, analyse large datasets, and generate first drafts of client communications. The pace of adoption has accelerated since the release of large language models to the general public in late 2022, with many firms moving from exploratory pilots to production deployments within 18 months.</p>
+            <p>Despite the enthusiasm, significant challenges remain. Data quality is frequently cited as the primary bottleneck: AI tools are only as good as the data they are trained on or given access to, and many financial institutions hold data in siloed, inconsistently formatted systems that were never designed for machine consumption. Regulatory uncertainty also persists, with supervisors in multiple jurisdictions still developing frameworks for how AI-generated outputs should be validated, documented, and disclosed to clients.</p>
+            <p>Talent is a third constraint. The skills required to deploy and maintain AI systems effectively — prompt engineering, model evaluation, data governance — are not traditionally part of finance professionals' training, and the competition for people who have both domain expertise and technical fluency is intense. Firms that are moving fastest tend to be those that have invested in internal capability-building rather than relying solely on external vendors.</p>
+          </div>
+          <div class="info-box"><strong>How to complete this:</strong> Write your improved prompt below (include the passage text in it), run it through Claude or ChatGPT, then paste the AI output. Tick which techniques you used.</div>
+          <div class="form-group"><label>Your improved prompt</label><div class="sublabel">Include the passage text directly in your prompt — write exactly what you sent to the AI</div><textarea id="d5_prompt" rows="8" placeholder="Write your improved prompt here, including the passage text..."></textarea></div>
+          <div class="form-group">
+            <label>Techniques you used</label>
+            <div class="technique-checklist">
+              <label class="tech-check"><input type="checkbox" value="Role"> Role</label>
+              <label class="tech-check"><input type="checkbox" value="Context"> Context</label>
+              <label class="tech-check"><input type="checkbox" value="Format"> Format</label>
+              <label class="tech-check"><input type="checkbox" value="Constraints"> Constraints</label>
+              <label class="tech-check"><input type="checkbox" value="Audience"> Audience</label>
+              <label class="tech-check"><input type="checkbox" value="Examples"> Examples</label>
+            </div>
+          </div>
+          <div class="form-group"><label>AI output from your improved prompt</label><div class="sublabel">Paste exactly what Claude or ChatGPT returned</div><textarea id="d5_output" rows="7" placeholder="Paste the AI's response here..."></textarea></div>
+          <button class="btn btn-primary" onclick="submitDay5()">Submit for scoring</button>
+          <div class="loading" id="d5_loading"><div class="spinner"></div><span>Claude is evaluating your prompt engineering...</span></div>
+          <div class="result-card" id="d5_result">
+            <div class="section-label">Your result</div>
+            <div class="result-score-row"><div class="result-score" id="d5_score">—</div><div class="result-denom">/20</div></div>
+            <div id="d5_breakdown"></div>
+            <div class="result-verdict" id="d5_verdict"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 6 -->
+    <div class="day-panel" id="day-6-panel">
+      <div class="task-wrap">
+        <div class="header">
+          <div>
+            <div class="header-tag">Apollo AI Olympics · Day 6</div>
+            <div class="header-title">Reverse the Output</div>
+            <div class="header-sub">Study the finished document — then reconstruct the prompt that made it</div>
+          </div>
+          <div class="header-meta">
+            <div class="meta-label">Max score</div><div class="meta-value">20 pts</div>
+            <div class="meta-label">Difficulty</div><div class="meta-value" style="font-size:14px;color:#aaa;">Intermediate</div>
+          </div>
+        </div>
+        <div class="main">
+          <div class="section-label">Your task today</div>
+          <div class="section-title">Reconstruct the prompt that produced this document</div>
+          <div class="card"><div class="card-label">The challenge</div><div style="font-size:14px;font-weight:300;line-height:1.7;">Below is a polished, finished document produced by an AI. You are <strong style="font-weight:500;">not</strong> given the prompt that created it. Your job is to study it carefully, reconstruct the prompt you think produced it, then run your prompt through Claude or ChatGPT and see how close you can get.</div></div>
+          <div class="target-label">Target document — reverse-engineer this</div>
+          <div class="target-doc">
+            <h3>Month-End Close: Key Risks and Recommended Actions</h3>
+            <div class="doc-meta">Prepared for: Finance Leadership Team &nbsp;·&nbsp; Audience: Non-specialist &nbsp;·&nbsp; Format: Executive briefing</div>
+            <p>The month-end close process carries three categories of risk that finance teams should monitor actively. This briefing summarises each risk and provides a concrete recommended action for each.</p>
+            <p><strong>1. Data completeness risk</strong><br>Incomplete or late data feeds from business units can delay the close and introduce errors into financial statements. This is the most common cause of close extensions and restatements.<br><em>Recommended action:</em> Establish a hard cutoff time for data submission from all business units, communicated at least five working days before month-end, with escalation triggers if deadlines are missed.</p>
+            <p><strong>2. Reconciliation failure risk</strong><br>Intercompany balances, bank reconciliations, and subledger-to-ledger tie-outs that do not balance at close create downstream audit and reporting risk.<br><em>Recommended action:</em> Run preliminary reconciliations three days before close to identify breaks early, allowing time to resolve before the final close date.</p>
+            <p><strong>3. Manual override risk</strong><br>Last-minute journal entries and manual adjustments, particularly those processed without dual authorisation, represent a significant control risk and are a common audit finding.<br><em>Recommended action:</em> Implement a mandatory review step for all manual journals posted in the final 48 hours of the close window, with sign-off required from a second approver.</p>
+            <p>These three risks are manageable with consistent process discipline. The actions above require no new technology — only clear ownership and timely execution.</p>
+          </div>
+          <div class="card">
+            <div class="card-label">What Claude will score your output against</div>
+            <div class="rubric-grid">
+              <div class="rubric-item"><div class="rubric-crit">Structure match</div><div class="rubric-desc">Does your output follow the same format — intro, 3 numbered risks with recommended actions, closing line?</div></div>
+              <div class="rubric-item"><div class="rubric-crit">Tone match</div><div class="rubric-desc">Is the tone professional, non-specialist, and executive-facing — not technical or academic?</div></div>
+              <div class="rubric-item"><div class="rubric-crit">Content coverage</div><div class="rubric-desc">Does your output cover similar themes (close risks, recommended actions) even if not identical?</div></div>
+              <div class="rubric-item"><div class="rubric-crit">Length accuracy</div><div class="rubric-desc">Is the length broadly similar — a substantive but concise briefing, not a one-liner or an essay?</div></div>
+            </div>
+          </div>
+          <div class="info-box"><strong>Tip:</strong> Look closely at the document's audience, format, heading style, structure, and tone before writing your prompt. The more precisely you describe what you want, the closer your output will be.</div>
+          <div class="form-group"><label>Your reconstructed prompt</label><div class="sublabel">Write the prompt you think produced the target document — be as specific as possible</div><textarea id="d6_prompt" rows="7" placeholder="Write your reconstructed prompt here..."></textarea></div>
+          <div class="form-group"><label>AI output from your prompt</label><div class="sublabel">Paste exactly what Claude or ChatGPT returned when you ran your reconstructed prompt</div><textarea id="d6_output" rows="12" placeholder="Paste the AI's response here..."></textarea></div>
+          <button class="btn btn-primary" onclick="submitDay6()">Submit for scoring</button>
+          <div class="loading" id="d6_loading"><div class="spinner"></div><span>Claude is comparing your output to the original...</span></div>
+          <div class="result-card" id="d6_result">
+            <div class="section-label">Your result</div>
+            <div class="result-score-row"><div class="result-score" id="d6_score">—</div><div class="result-denom">/20</div></div>
+            <div id="d6_breakdown"></div>
+            <div class="result-verdict" id="d6_verdict"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 7 -->
+    <div class="day-panel" id="day-7-panel">
+      <div class="task-wrap">
+        <div class="header">
+          <div>
+            <div class="header-tag">Apollo AI Olympics · Day 7</div>
+            <div class="header-title">Prompt Relay</div>
+            <div class="header-sub">Take a weak prompt from the admin — improve it — show the delta</div>
+          </div>
+          <div class="header-meta">
+            <div class="meta-label">Max score</div><div class="meta-value">20 pts</div>
+            <div class="meta-label">Difficulty</div><div class="meta-value" style="font-size:14px;color:#aaa;">Intermediate</div>
+          </div>
+        </div>
+        <div class="main">
+          <div class="section-label">Today's relay prompt</div>
+          <div class="section-title">Improve this deliberately weak prompt</div>
+          <div class="weak-prompt-box">
+            <div class="weak-label">Starting prompt — do not use this as-is</div>
+            <div class="weak-text">"Write something about risk for the team."</div>
+            <div class="weak-meta">Set by: Challenge admin &nbsp;·&nbsp; Intentionally vague — your job is to make it great</div>
+          </div>
+          <div class="card">
+            <div class="card-label">What to do</div>
+            <div class="steps">
+              <div class="step"><span class="step-num">1</span><span class="step-text"><strong>Run the original prompt</strong> through Claude or ChatGPT exactly as written. Paste the output below.</span></div>
+              <div class="step"><span class="step-num">2</span><span class="step-text"><strong>Improve the prompt</strong> — make it specific, give it context, a role, a format, an audience, constraints.</span></div>
+              <div class="step"><span class="step-num">3</span><span class="step-text"><strong>Run your improved prompt</strong> and paste that output too.</span></div>
+              <div class="step"><span class="step-num">4</span><span class="step-text"><strong>Submit both</strong> — Claude scores the improvement delta between the two outputs.</span></div>
+            </div>
+          </div>
+          <div class="info-box"><strong>The key insight:</strong> The score is not based on how good your final output is in isolation — it's based on how much better it is than the original.</div>
+          <hr class="divider">
+          <div class="form-group"><label>Original prompt output</label><div class="sublabel">Run "Write something about risk for the team." through Claude or ChatGPT — paste what it returned</div><textarea id="d7_orig" rows="6" placeholder="Paste the AI output from the original weak prompt..."></textarea></div>
+          <div class="form-group"><label>Your improved prompt</label><div class="sublabel">Write exactly what you sent to the AI</div><textarea id="d7_improved_prompt" rows="5" placeholder="Write your improved prompt here..."></textarea></div>
+          <div class="form-group"><label>Improved prompt output</label><div class="sublabel">Paste what the AI returned for your improved prompt</div><textarea id="d7_improved_output" rows="8" placeholder="Paste the AI output from your improved prompt..."></textarea></div>
+          <button class="btn btn-primary" onclick="submitDay7()">Submit for scoring</button>
+          <div class="loading" id="d7_loading"><div class="spinner"></div><span>Claude is comparing the two outputs...</span></div>
+          <div class="result-card" id="d7_result">
+            <div class="section-label">Your result</div>
+            <div class="result-score-row"><div class="result-score" id="d7_score">—</div><div class="result-denom">/20</div></div>
+            <div id="d7_breakdown"></div>
+            <div class="result-verdict" id="d7_verdict"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 8 -->
+    <div class="day-panel" id="day-8-panel">
+      <div class="task-wrap">
+        <div class="header">
+          <div>
+            <div class="header-tag">Apollo AI Olympics · Day 8</div>
+            <div class="header-title">Cross-Function Translation</div>
+            <div class="header-sub">Answer a question outside your function — using AI as your expert</div>
+          </div>
+          <div class="header-meta">
+            <div class="meta-label">Max score</div><div class="meta-value">30 pts</div>
+            <div class="meta-label">Difficulty</div><div class="meta-value" style="font-size:14px;color:#aaa;">Advanced</div>
+          </div>
+        </div>
+        <div class="main">
+          <div class="section-label">Your task today</div>
+          <div class="section-title">Answer a question from a different function</div>
+          <div class="card"><div class="card-label">The challenge</div><div style="font-size:14px;font-weight:300;line-height:1.7;">You'll be assigned a question from outside your own function. Use Claude or ChatGPT to produce a genuinely useful answer — then critically validate it before submitting.</div></div>
+          <div class="section-label">Step 1 — Select your own function</div>
+          <div style="font-size:13px;font-weight:300;color:#6b6560;margin-bottom:1rem;">You'll receive the question assigned to your function from the admin. Select your function to reveal it.</div>
+          <div class="fn-selector">
+            <button class="fn-btn" onclick="selectFn('Finance', this)"><div class="fn-btn-name">Finance</div><div class="fn-btn-desc">Fund accounting, NAV, reporting</div></button>
+            <button class="fn-btn" onclick="selectFn('Tax', this)"><div class="fn-btn-name">Tax</div><div class="fn-btn-desc">Tax compliance, structuring</div></button>
+            <button class="fn-btn" onclick="selectFn('Operations', this)"><div class="fn-btn-name">Operations</div><div class="fn-btn-desc">Process, controls, workflow</div></button>
+            <button class="fn-btn" onclick="selectFn('IT', this)"><div class="fn-btn-name">IT</div><div class="fn-btn-desc">Systems, data, infrastructure</div></button>
+          </div>
+          <div class="question-reveal" id="d8_questionReveal">
+            <div class="q-from" id="d8_questionFrom"></div>
+            <div class="q-text" id="d8_questionText"></div>
+          </div>
+          <div id="d8_formSection" style="display:none;">
+            <div class="info-box"><strong>How to approach this:</strong> Use Claude or ChatGPT to help you answer. You don't need to know the answer yourself — that's the point. But you do need to validate that the answer makes sense and isn't a confident hallucination.</div>
+            <div class="form-group"><label>Your prompt to the AI</label><div class="sublabel">What did you ask? Include any context you gave.</div><textarea id="d8_prompt" rows="4" placeholder="Paste the prompt you used..."></textarea></div>
+            <div class="form-group"><label>AI output — your answer</label><div class="sublabel">Paste the AI's full response</div><textarea id="d8_output" rows="8" placeholder="Paste the AI's answer here..."></textarea></div>
+            <div class="form-group"><label>Your validation note</label><div class="sublabel">In 2 sentences: how did you check the AI's answer was correct — not just plausible?</div><textarea id="d8_validation" rows="3" placeholder="e.g. I cross-checked the regulatory requirement cited against the FCA website..."></textarea></div>
+            <button class="btn btn-primary" onclick="submitDay8()">Submit for scoring</button>
+            <div class="loading" id="d8_loading"><div class="spinner"></div><span>Claude is assessing your answer and validation...</span></div>
+            <div class="result-card" id="d8_result">
+              <div class="section-label">Your result</div>
+              <div class="result-score-row"><div class="result-score" id="d8_score">—</div><div class="result-denom">/30</div></div>
+              <div id="d8_breakdown"></div>
+              <div class="result-verdict" id="d8_verdict"></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 9 -->
+    <div class="day-panel" id="day-9-panel">
+      <div class="task-wrap">
+        <div class="header">
+          <div>
+            <div class="header-tag">Apollo AI Olympics · Day 9</div>
+            <div class="header-title">Build Something Useful</div>
+            <div class="header-sub">Create a real work artefact using AI — show your iteration</div>
+          </div>
+          <div class="header-meta">
+            <div class="meta-label">Max score</div><div class="meta-value">30 pts</div>
+            <div class="meta-label">Difficulty</div><div class="meta-value" style="font-size:14px;color:#aaa;">Advanced</div>
+          </div>
+        </div>
+        <div class="main">
+          <div class="section-label">Your task today</div>
+          <div class="section-title">Build a real work artefact you'd actually use</div>
+          <div class="card"><div class="card-label">The challenge</div><div style="font-size:14px;font-weight:300;line-height:1.7;">Use Claude or ChatGPT to build something genuinely useful for your role — not a generic example you could find on Google. Iterate across multiple prompts to refine it. Submit the final artefact plus all the prompts you used, showing your process.</div></div>
+          <div class="card">
+            <div class="card-label">Ideas — pick one or invent your own</div>
+            <div class="examples-grid">
+              <div class="example-item"><strong>Finance</strong>A month-end close checklist tailored to your fund structure, with owner columns and escalation triggers</div>
+              <div class="example-item"><strong>Tax</strong>A one-page summary of VAT treatment rules for a specific transaction type your team handles regularly</div>
+              <div class="example-item"><strong>Operations</strong>A process SOP for a recurring task — e.g. onboarding a new fund administrator — in step-by-step format</div>
+              <div class="example-item"><strong>IT</strong>A plain-English runbook for a common incident type, written for a non-technical first responder</div>
+              <div class="example-item"><strong>Any function</strong>A meeting agenda template for a recurring meeting, with time allocations and pre-read requirements</div>
+              <div class="example-item"><strong>Any function</strong>A tracker template layout (described as structured text) for a workflow your team manages manually today</div>
+            </div>
+          </div>
+          <div class="warning-box"><strong>Must be role-specific.</strong> A generic "meeting agenda template" scores low. A "monthly investor reporting call agenda for a PE fund controller covering NAV sign-off, open items, and audit status" scores high.</div>
+          <div class="info-box"><strong>On iteration:</strong> The best submissions show at least 2–3 prompts where each one refined or improved the previous output. First-prompt-only submissions score lower on process, regardless of output quality.</div>
+          <div class="form-group"><label>What did you build?</label><div class="sublabel">One sentence — e.g. "A month-end close checklist for a Luxembourg SICAV fund controller"</div><input type="text" id="d9_title" placeholder="Describe your artefact in one sentence..."></div>
+          <div class="form-group"><label>Your prompts — show your iteration</label><div class="sublabel">Paste all prompts you used, numbered, in order.</div><textarea id="d9_prompts" rows="8" placeholder="Prompt 1: [paste here]&#10;&#10;Prompt 2: [paste here — what did you refine?]&#10;&#10;Prompt 3: [paste here — what else did you change?]"></textarea></div>
+          <div class="form-group"><label>Your final artefact</label><div class="sublabel">Paste the full final output — the thing you'd actually use.</div><textarea id="d9_artefact" rows="14" placeholder="Paste your final artefact here — complete, as you'd use it..."></textarea></div>
+          <button class="btn btn-primary" onclick="submitDay9()">Submit for scoring</button>
+          <div class="loading" id="d9_loading"><div class="spinner"></div><span>Claude is assessing your artefact and process...</span></div>
+          <div class="result-card" id="d9_result">
+            <div class="section-label">Your result</div>
+            <div class="result-score-row"><div class="result-score" id="d9_score">—</div><div class="result-denom">/30</div></div>
+            <div id="d9_breakdown"></div>
+            <div class="result-verdict" id="d9_verdict"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- DAY 10 -->
+    <div class="day-panel" id="day-10-panel">
+      <div class="task-wrap">
+        <div class="header">
+          <div>
+            <div class="header-tag">Apollo AI Olympics · Day 10</div>
+            <div class="header-title">The Teach-Back</div>
+            <div class="header-sub">The final challenge — teach what you've learned</div>
+          </div>
+          <div class="header-meta">
+            <div class="meta-label">Max score</div><div class="meta-value">30 pts</div>
+            <div class="meta-label">Difficulty</div><div class="meta-value" style="font-size:14px;color:#aaa;">Advanced</div>
+          </div>
+        </div>
+        <div class="finale-banner">
+          <div class="finale-text"><strong>Final day.</strong> You've completed 9 days of AI challenges. Today's task is different — instead of using AI to produce something, you'll use AI to help you teach someone else.</div>
+        </div>
+        <div class="main">
+          <div class="section-label">Your final task</div>
+          <div class="section-title">Write a how-to guide for a colleague who has never used AI</div>
+          <div class="card"><div class="card-label">The challenge</div><div style="font-size:14px;font-weight:300;line-height:1.7;">Choose one specific AI technique or workflow you've genuinely learned this week. Use Claude or ChatGPT to help you write a short how-to guide that would allow a complete beginner to replicate what you've learned.</div></div>
+          <div class="card">
+            <div class="card-label">Scoring — what matters today</div>
+            <div class="rubric-grid">
+              <div class="rubric-item"><div class="rubric-crit">Clarity</div><div class="rubric-pts">up to 4 pts</div><div class="rubric-desc">Could a complete beginner follow this guide without help? Are steps numbered, specific, and jargon-free?</div></div>
+              <div class="rubric-item"><div class="rubric-crit">Specificity</div><div class="rubric-pts">up to 3 pts</div><div class="rubric-desc">Is the guide about one concrete technique — not vague advice like "use AI more"? Does it include an example?</div></div>
+              <div class="rubric-item"><div class="rubric-crit">Practical usefulness</div><div class="rubric-pts">up to 3 pts</div><div class="rubric-desc">Is the technique genuinely useful for someone in Finance, Tax, Ops, or IT? Would you actually share this?</div></div>
+            </div>
+          </div>
+          <div class="example-box">
+            <div class="example-label">Example of a good guide topic</div>
+            <div class="example-body"><strong>Topic:</strong> How to use Claude to review a document for errors before sending it to a client.<br><br><strong>What a good guide includes:</strong> A one-sentence explanation of why this is useful, 4–6 numbered steps with the exact prompt to use, a concrete example (before and after), one thing to watch out for, and a summary of when to use it.</div>
+          </div>
+          <div class="info-box"><strong>Use AI to help you write this.</strong> That's the point — you're not writing this from scratch. Use Claude or ChatGPT to help structure, write, and refine the guide. Include the prompt(s) you used in your submission.</div>
+          <div class="form-group"><label>What technique are you teaching?</label><div class="sublabel">One sentence — e.g. "How to use Claude to rewrite unclear internal emails"</div><input type="text" id="d10_title" placeholder="Describe the technique in one sentence..."></div>
+          <div class="form-group"><label>Prompt(s) you used to build this guide</label><div class="sublabel">Show how you used AI to help you write it</div><textarea id="d10_prompts" rows="4" placeholder="Paste the prompt(s) you used to build your guide..."></textarea></div>
+          <div class="form-group">
+            <label>Your how-to guide</label>
+            <div class="sublabel">Write it for a colleague who has never used AI — numbered steps, one example, one watch-out</div>
+            <textarea id="d10_guide" rows="16" placeholder="Write your how-to guide here...&#10;&#10;Start with: What this is and why it's useful&#10;Then: Step-by-step instructions (numbered)&#10;Include: One concrete example&#10;End with: One thing to watch out for" oninput="document.getElementById('d10_charCount').textContent=this.value.length+' characters'"></textarea>
+            <div class="char-count" id="d10_charCount">0 characters</div>
+          </div>
+          <button class="btn btn-primary" onclick="submitDay10()">Submit — complete the challenge</button>
+          <div class="loading" id="d10_loading"><div class="spinner"></div><span>Claude is scoring your final submission...</span></div>
+          <div class="result-card" id="d10_result">
+            <div class="section-label">Day 10 score</div>
+            <div class="result-score-row"><div class="result-score" id="d10_score">—</div><div class="result-denom">/30</div></div>
+            <div id="d10_breakdown"></div>
+            <div class="result-verdict" id="d10_verdict"></div>
+          </div>
+          <div class="completion-badge" id="d10_completion">
+            <div class="badge-title">Challenge complete.</div>
+            <div class="badge-sub">You've completed all 10 days of the Apollo AI Olympics. Your scores have been recorded.</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<script>
+// ===== NAVIGATION =====
+const DAY_TITLES = {
+  1:"AI Literacy Quiz",2:"Write Your First Prompt",3:"Spot the Errors",
+  4:"Rewrite This Terrible Email",5:"Build a Better Prompt",6:"Reverse the Output",
+  7:"Prompt Relay",8:"Cross-Function Translation",9:"Build Something Useful",10:"The Teach-Back"
+};
+function showDay(n) {
+  document.getElementById('home-screen').style.display='none';
+  document.getElementById('task-panel').classList.add('show');
+  document.querySelectorAll('.day-panel').forEach(p=>p.classList.remove('active'));
+  document.getElementById('day-'+n+'-panel').classList.add('active');
+  document.getElementById('navTitle').textContent=DAY_TITLES[n];
+  document.getElementById('navDay').textContent='Day '+n;
+  window.scrollTo(0,0);
+}
+function showHome() {
+  document.getElementById('task-panel').classList.remove('show');
+  document.getElementById('home-screen').style.display='block';
+  document.querySelectorAll('.day-panel').forEach(p=>p.classList.remove('active'));
+  window.scrollTo(0,0);
+}
+
+// ===== DAY 1 QUIZ =====
+const quizData = [
+  {q:"What is a 'hallucination' in the context of AI language models?",options:["When the AI refuses to answer a question","When the AI generates confident but factually incorrect information","When the AI takes too long to respond","When the AI repeats the same answer multiple times"],correct:1,explanation:"Hallucination refers to when a model produces plausible-sounding but false information — like citing a paper that doesn't exist or stating an incorrect statistic — without flagging that it's uncertain. It's one of the most important limitations to understand."},
+  {q:"What is a 'prompt' when working with an AI tool like Claude or ChatGPT?",options:["A pre-written script the AI uses to respond","The input or instruction you give to the AI","A warning message the AI shows before answering sensitive topics","The AI's internal reasoning process"],correct:1,explanation:"A prompt is simply what you type or send to the AI — the question, instruction, or context that tells it what to do. Better prompts generally produce better outputs."},
+  {q:"Which of the following best describes the difference between Claude and ChatGPT?",options:["Claude is open-source; ChatGPT is not","ChatGPT can only answer questions; Claude can write documents","They are products from different companies — Anthropic and OpenAI respectively","Claude uses the internet in real time; ChatGPT does not"],correct:2,explanation:"Claude is made by Anthropic; ChatGPT is made by OpenAI. Both are large language model (LLM) products with broadly similar capabilities, though they differ in design philosophy, training, and some features."},
+  {q:"What does 'context window' mean in AI?",options:["The pop-up that appears when you right-click on an AI interface","The maximum amount of text an AI can read and consider at one time","The timeframe in which an AI's knowledge was last updated","The number of users an AI can serve simultaneously"],correct:1,explanation:"The context window is the total amount of text — including your conversation history, any documents you've shared, and the AI's own responses — that the model can 'see' and use at once."},
+  {q:"An AI language model is asked about a news event that happened last week. It confidently gives an answer. What should you be aware of?",options:["AI models always have real-time access to the internet, so the answer will be accurate","AI models have a training data cutoff and may not know about recent events — the answer could be outdated or fabricated","AI models only answer questions about events within the last 6 months","The answer will be correct because AI pulls from live databases"],correct:1,explanation:"Most AI models are trained on data up to a certain date (a 'knowledge cutoff') and don't automatically know about events after that point. Always verify recent information from authoritative sources."},
+  {q:"What is 'prompt engineering'?",options:["Writing software code that builds AI models from scratch","The technical process of fine-tuning an AI on new data","The practice of crafting and refining inputs to get better outputs from an AI","Designing the user interface for AI chat applications"],correct:2,explanation:"Prompt engineering is the skill of structuring your instructions to an AI — adding context, specifying format, assigning a role, giving examples — to get more useful, accurate, and relevant responses."},
+  {q:"Which of the following is a genuine risk when using AI for work tasks?",options:["The AI will always refuse to help with professional tasks","The AI may produce confident, well-formatted, but incorrect output that requires human verification","Using AI at work is illegal in most industries","AI tools can only be used by people with technical backgrounds"],correct:1,explanation:"AI can produce polished, well-structured output that looks authoritative but contains errors. In professional contexts — numbers, facts, legal language, and calculations should always be verified by a human."},
+  {q:"What is a 'large language model' (LLM)?",options:["A database that stores large volumes of text documents","A type of AI trained on vast amounts of text to understand and generate human language","A government-regulated classification for AI systems above a certain size","Software that translates text between multiple languages automatically"],correct:1,explanation:"An LLM is an AI system trained on enormous amounts of text data, enabling it to understand context, answer questions, summarise, write, and reason. Claude, ChatGPT, and Gemini are all built on large language models."},
+  {q:"You ask an AI to summarise a document and it produces a clear, confident summary. What is the most important next step?",options:["Share it immediately — AI summaries are always accurate","Ask the AI to summarise it again to get a better version","Read the original document to verify the summary is accurate and nothing important was missed","Convert the summary into bullet points for clarity"],correct:2,explanation:"AI summaries can miss nuance, misrepresent key points, or omit critical details — especially in complex or technical documents. Always verify against the source before relying on or sharing an AI-generated summary."},
+  {q:"Which of the following is the most effective way to improve the quality of an AI's response?",options:["Ask the same question multiple times until you get a good answer","Use shorter questions — AI performs better with less text","Provide more context, specify the format you want, and tell the AI who it is writing for","Always start your prompt with 'please' to activate the AI's politeness mode"],correct:2,explanation:"Giving the AI more context, specifying the output format, and being explicit about your requirements consistently produces better results than vague or repeated prompts."}
+];
+let qCurrent=0, qAnswers=new Array(10).fill(null), qScore=0;
+
+function startQuiz() {
+  document.getElementById('introScreen').style.display='none';
+  document.getElementById('quizScreen').style.display='block';
+  buildCards(); showQuestion(0);
+}
+function buildCards() {
+  const c=document.getElementById('questionCards'); c.innerHTML='';
+  quizData.forEach((q,qi)=>{
+    const letters=['A','B','C','D'];
+    const card=document.createElement('div'); card.className='question-card'; card.id='qcard-'+qi;
+    card.innerHTML=`<div class="q-number">Question ${qi+1} of 10</div><div class="q-text">${q.q}</div><div class="options">${q.options.map((o,oi)=>`<button class="option" id="opt-${qi}-${oi}" onclick="selectOpt(${qi},${oi})"><span class="opt-letter">${letters[oi]}</span><span class="opt-text">${o}</span></button>`).join('')}</div><div class="feedback" id="fb-${qi}"><strong id="fb-title-${qi}"></strong><p id="fb-body-${qi}"></p></div><div class="nav"><span class="skip-note" id="skip-${qi}">Select an answer to continue</span><button class="btn btn-primary" id="next-${qi}" onclick="nextQ(${qi})" disabled style="display:none;">${qi===9?'See results':'Next question'}</button></div>`;
+    c.appendChild(card);
+  });
+}
+function showQuestion(qi) {
+  document.querySelectorAll('.question-card').forEach(c=>c.classList.remove('active'));
+  document.getElementById('qcard-'+qi).classList.add('active');
+  const pct=(qi/10)*100;
+  document.getElementById('progressFill').style.width=pct+'%';
+  document.getElementById('progressText').textContent=qi+' / 10';
+}
+function selectOpt(qi,oi) {
+  if(qAnswers[qi]!==null) return;
+  qAnswers[qi]=oi;
+  const q=quizData[qi], correct=oi===q.correct;
+  if(correct) qScore++;
+  const letters=['A','B','C','D'];
+  for(let i=0;i<4;i++){const b=document.getElementById('opt-'+qi+'-'+i);b.classList.add('locked');if(i===q.correct)b.classList.add('correct');else if(i===oi&&!correct)b.classList.add('wrong');}
+  const fb=document.getElementById('fb-'+qi);
+  fb.className='feedback show '+(correct?'correct-fb':'wrong-fb');
+  document.getElementById('fb-title-'+qi).textContent=correct?'Correct':'Incorrect — the right answer is '+letters[q.correct];
+  document.getElementById('fb-body-'+qi).textContent=q.explanation;
+  document.getElementById('skip-'+qi).style.display='none';
+  const nb=document.getElementById('next-'+qi); nb.style.display='inline-block'; nb.removeAttribute('disabled');
+}
+function nextQ(qi) { if(qi<9){qCurrent=qi+1;showQuestion(qCurrent);}else{showResults();} }
+function showResults() {
+  document.getElementById('quizScreen').style.display='none';
+  document.getElementById('resultsScreen').classList.add('show');
+  document.getElementById('progressFill').style.width='100%';
+  document.getElementById('progressText').textContent='10 / 10';
+  document.getElementById('finalScore').innerHTML=qScore+'<span class="results-denom">/10</span>';
+  let v,bc,bt;
+  if(qScore===10){v="Perfect score — you clearly know your AI fundamentals.";bc='band-gold';bt='Expert';}
+  else if(qScore>=8){v="Strong result — solid foundations to build on.";bc='band-silver';bt='Proficient';}
+  else if(qScore>=5){v="Good start — the next 9 days will fill in the gaps.";bc='band-bronze';bt='Developing';}
+  else{v="That's what this challenge is for — you'll be surprised how quickly this changes.";bc='band-low';bt='Beginner';}
+  document.getElementById('finalVerdict').textContent=v;
+  document.getElementById('finalBand').innerHTML='<span class="score-band '+bc+'">'+bt+'</span>';
+  const rl=document.getElementById('reviewList'); rl.innerHTML='';
+  const letters=['A','B','C','D'];
+  quizData.forEach((q,qi)=>{
+    const ua=qAnswers[qi],ok=ua===q.correct,item=document.createElement('div');
+    item.className='review-item '+(ok?'r-correct':'r-wrong');
+    item.innerHTML='<div class="review-q">'+(ok?'<span class="badge-correct">+1 pt</span>':'<span class="badge-wrong">0 pts</span>')+''+(qi+1)+'. '+q.q+'</div><div class="review-ans">'+(ok?'':'<span class="your">Your answer: '+letters[ua]+' — '+q.options[ua]+'</span><br>')+'<span class="correct-a">Correct: '+letters[q.correct]+' — '+q.options[q.correct]+'</span></div><div class="review-exp">'+q.explanation+'</div>';
+    rl.appendChild(item);
+  });
+}
+function restartQuiz() {
+  qCurrent=0;qAnswers=new Array(10).fill(null);qScore=0;
+  document.getElementById('resultsScreen').classList.remove('show');
+  document.getElementById('quizScreen').style.display='block';
+  buildCards();showQuestion(0);
+  document.getElementById('progressFill').style.width='0%';
+  document.getElementById('progressText').textContent='0 / 10';
+}
+
+// ===== SCORING HELPER =====
+async function callScorer(system, userMsg) {
+  const resp = await fetch('https://apollo-scorer.vercel.app/api/score', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:1000,system,messages:[{role:'user',content:userMsg}]})
+  });
+  const data = await resp.json();
+  const raw = data.content.find(b=>b.type==='text')?.text||'';
+  return JSON.parse(raw.replace(/```json|```/g,'').trim());
+}
+function showResult(idPrefix, result, breakdown, denom) {
+  const rc=document.getElementById(idPrefix+'_result'); rc.classList.add('show');
+  const total=typeof result.total==='number'?Math.round(result.total*10)/10:result.total;
+  document.getElementById(idPrefix+'_score').textContent=total;
+  rc.style.background=total>=(denom*0.8)?'#e8f5ee':total>=(denom*0.5)?'#fef9e7':'#fdecea';
+  rc.style.borderColor=total>=(denom*0.8)?'#2d6a4f':total>=(denom*0.5)?'#c8a000':'#9b2335';
+  document.getElementById(idPrefix+'_breakdown').innerHTML=breakdown;
+  document.getElementById(idPrefix+'_verdict').textContent=result.verdict||result.overall||'';
+  rc.scrollIntoView({behavior:'smooth',block:'start'});
+}
+function startLoad(idPrefix) {
+  document.getElementById(idPrefix+'_loading').classList.add('show');
+}
+function stopLoad(idPrefix, btnFn) {
+  document.getElementById(idPrefix+'_loading').classList.remove('show');
+  if(btnFn) btnFn();
+}
+
+// ===== DAY 2 =====
+async function submitDay2() {
+  const jt=document.getElementById('d2_jobTitle').value.trim(), up=document.getElementById('d2_userPrompt').value.trim(), ao=document.getElementById('d2_aiOutput').value.trim(), tool=document.getElementById('d2_toolUsed').value;
+  if(!jt||!up||!ao||!tool){alert('Please complete all fields.');return;}
+  const btn=document.querySelector('#day-2-panel .btn-primary'); btn.disabled=true;
+  startLoad('d2');
+  try {
+    const sys=`You are a fair, consistent scoring assistant for a corporate AI learning challenge. A participant was given a goal — get an AI to explain their job to a 10-year-old in exactly 3 sentences — and had to write their own prompt from scratch. Score both the prompt they wrote and the AI output it produced. Score across 4 criteria. Return ONLY valid JSON, nothing else.\n1. prompt_quality (0-3): 3=excellent prompt with multiple elements well-specified, 2=good, 1=basic, 0=vague.\n2. clarity (0-3): Would a 10-year-old understand the output? 3=excellent, 2=mostly clear, 1=partial, 0=not child-friendly.\n3. accuracy (0-2): Does the output correctly describe the job? 2=accurate, 1=partially, 0=wrong.\n4. brevity (0-2): Exactly 3 sentences? 2=yes, 1=2 or 4, 0=other.\nReturn: {"prompt_quality":N,"clarity":N,"accuracy":N,"brevity":N,"total":N,"prompt_note":"...","clarity_note":"...","accuracy_note":"...","brevity_note":"...","overall":"..."}`;
+    const r=await callScorer(sys,`Job title: ${jt}\nTool: ${tool}\nPrompt: "${up}"\nOutput: "${ao}"`);
+    const bd=`<div class="score-row"><span>Prompt quality</span><span class="score-detail">${r.prompt_quality}/3 — ${r.prompt_note}</span></div><div class="score-row"><span>Clarity of output</span><span class="score-detail">${r.clarity}/3 — ${r.clarity_note}</span></div><div class="score-row"><span>Accuracy of output</span><span class="score-detail">${r.accuracy}/2 — ${r.accuracy_note}</span></div><div class="score-row"><span>Brevity</span><span class="score-detail">${r.brevity}/2 — ${r.brevity_note}</span></div><div class="score-row"><span>Total</span><span class="score-detail">${r.total}/10</span></div>`;
+    stopLoad('d2'); showResult('d2',r,bd,10);
+  } catch(e){stopLoad('d2');btn.disabled=false;alert('Scoring failed — check your connection.');}
+}
+
+// ===== DAY 3 =====
+const D3_ANSWERS = {
+  error1:{label:"Factual error — SEC marketing rule date",answer:"The SEC's new marketing rule came into effect in November 2022, not November 2020. The rule was adopted in December 2020 but became effective for compliance in November 2022.",difficulty:"Easy"},
+  error2:{label:"Internal inconsistency — fee compression maths",answer:"The document states the average expense ratio fell from 1.04% to 0.66%, then says 'a decline of around 58 basis points.' The actual decline is 38 basis points (1.04% − 0.66% = 0.38%). 58 basis points is incorrect.",difficulty:"Medium"},
+  error3:{label:"Maths error — basis point calculation",answer:"Same as Error 2 — the stated 58 basis point decline does not match the figures given (1.04% to 0.66% = 38 bps, not 58 bps).",difficulty:"Medium"},
+  error4:{label:"Fabricated statistic — private credit doubling since 2015",answer:"The claim that the private credit market 'doubled in size since 2015' is not supported by published data. The figure cited is plausible-sounding but not verifiable from standard industry sources.",difficulty:"Hard"},
+  error5:{label:"Logic flaw — headcount and revenue per employee",answer:"The document states headcount increased and fee compression continued, then concludes revenue per employee declined — but earlier implies revenues recovered in 2023. The two sections are logically inconsistent.",difficulty:"Hard"}
+};
+async function submitDay3() {
+  const ans=[1,2,3,4,5,6].map(i=>document.getElementById('d3_err'+i).value.trim());
+  if(ans.slice(0,5).filter(a=>a).length<3){alert('Please provide answers for at least 3 errors.');return;}
+  const btn=document.querySelector('#day-3-panel .btn-primary'); btn.disabled=true;
+  startLoad('d3');
+  try {
+    const sys=`You are scoring a corporate AI learning challenge. A participant submitted findings on 5 planted errors.\nThe 5 correct errors:\n1. EASY: SEC marketing rule compliance date stated as November 2020 but was November 2022.\n2. MEDIUM: Expense ratio fell 1.04% to 0.66% = 38 bps, not 58 as stated.\n3. MEDIUM: Same maths error as above.\n4. HARD: Private credit "doubled in size since 2015" is fabricated/unverifiable.\n5. HARD: Document contradicts itself — headcount increased AND revenues recovered, yet concludes revenue per employee declined.\nScore each of 5 answers: 2=substantially correct, 1=partially, 0=wrong/blank.\n6th answer: +2 if genuine additional error.\nFalse positive penalty: -1 each (cap -3).\nReturn ONLY valid JSON: {"scores":[n,n,n,n,n],"bonus":n,"false_positives":n,"total":n,"notes":["...x5"],"bonus_note":"...","verdict":"..."}`;
+    const r=await callScorer(sys,`Error 1: ${ans[0]||'(blank)'}\nError 2: ${ans[1]||'(blank)'}\nError 3: ${ans[2]||'(blank)'}\nError 4: ${ans[3]||'(blank)'}\nError 5: ${ans[4]||'(blank)'}\nError 6 (bonus): ${ans[5]||'(blank)'}`);
+    const total=Math.max(0,r.total);
+    let bd='';
+    r.scores.forEach((s,i)=>{bd+=`<div class="score-row"><span>Error ${i+1}</span><span>${s}/2 — ${r.notes[i]}</span></div>`;});
+    if(r.bonus>0) bd+=`<div class="score-row" style="color:#2d6a4f"><span>Bonus error</span><span>+${r.bonus} — ${r.bonus_note}</span></div>`;
+    if(r.false_positives>0) bd+=`<div class="score-row deduct"><span>False positives</span><span>−${Math.min(r.false_positives,3)}</span></div>`;
+    bd+=`<div class="score-row"><span>Total</span><span>${total}/10</span></div>`;
+    stopLoad('d3');
+    const rc=document.getElementById('d3_result'); rc.classList.add('show');
+    document.getElementById('d3_score').textContent=total;
+    rc.style.background=total>=8?'#e8f5ee':total>=5?'#fef9e7':'#fdecea';
+    rc.style.borderColor=total>=8?'#2d6a4f':total>=5?'#c8a000':'#9b2335';
+    document.getElementById('d3_breakdown').innerHTML=bd;
+    document.getElementById('d3_verdict').textContent=r.verdict;
+    const rev=document.getElementById('d3_reveal');
+    Object.values(D3_ANSWERS).forEach((e,i)=>{rev.innerHTML+=`<div class="answer-item"><strong>Error ${i+1} — ${e.label} <span class="err-badge err-${e.difficulty.toLowerCase()}" style="font-size:10px;padding:1px 6px;border-radius:99px;border:1px solid;">${e.difficulty}</span></strong>${e.answer}</div>`;});
+    rc.scrollIntoView({behavior:'smooth',block:'start'});
+  } catch(e){stopLoad('d3');btn.disabled=false;alert('Scoring failed — check your connection.');}
+}
+
+// ===== DAY 4 =====
+async function submitDay4() {
+  const email=document.getElementById('d4_email').value.trim(), prompt=document.getElementById('d4_prompt').value.trim();
+  if(!email){alert('Please paste your rewritten email.');return;}
+  const btn=document.querySelector('#day-4-panel .btn-primary'); btn.disabled=true;
+  startLoad('d4');
+  try {
+    const sys=`You are scoring a corporate AI learning challenge. Score the rewritten email on 4 criteria, each 0-2.5 (total 10).\n1. subject_line (0-2.5): Specific and descriptive?\n2. clear_ask (0-2.5): One specific, actionable request?\n3. word_count (0-2.5): Body under 100 words=full, 100-120=partial, over 120=0.\n4. professional_tone (0-2.5): Direct, respectful, clear?\nReturn ONLY valid JSON: {"subject_line":n,"clear_ask":n,"word_count":n,"professional_tone":n,"total":n,"word_count_actual":n,"subject_line_note":"...","clear_ask_note":"...","word_count_note":"...","professional_tone_note":"...","verdict":"..."}`;
+    const r=await callScorer(sys,`Rewritten email:\n${email}\n\nPrompt used: ${prompt||'(not provided)'}`);
+    const total=Math.round(r.total*10)/10;
+    const bd=`<div class="score-row"><span>Subject line</span><span>${r.subject_line.toFixed(1)}/2.5 — ${r.subject_line_note}</span></div><div class="score-row"><span>Clear ask</span><span>${r.clear_ask.toFixed(1)}/2.5 — ${r.clear_ask_note}</span></div><div class="score-row"><span>Word count</span><span>${r.word_count.toFixed(1)}/2.5 — ${r.word_count_note} (${r.word_count_actual} words)</span></div><div class="score-row"><span>Professional tone</span><span>${r.professional_tone.toFixed(1)}/2.5 — ${r.professional_tone_note}</span></div><div class="score-row"><span>Total</span><span>${total}/10</span></div>`;
+    stopLoad('d4'); showResult('d4',{...r,total},bd,10);
+  } catch(e){stopLoad('d4');btn.disabled=false;alert('Scoring failed — check your connection.');}
+}
+
+// ===== DAY 5 =====
+async function submitDay5() {
+  const prompt=document.getElementById('d5_prompt').value.trim(), output=document.getElementById('d5_output').value.trim();
+  const checked=[...document.querySelectorAll('#day-5-panel .tech-check input:checked')].map(c=>c.value);
+  if(!prompt||!output){alert('Please complete all fields.');return;}
+  if(checked.length<3){alert('Please tick at least 3 techniques.');return;}
+  const btn=document.querySelector('#day-5-panel .btn-primary'); btn.disabled=true;
+  startLoad('d5');
+  try {
+    const sys=`You are scoring a prompt engineering exercise. Participant improved the weak prompt "Summarise this for me." using techniques.\nScore on 3 criteria (total 20 points):\n1. technique_count (0-6): 3+ techniques genuinely applied=6, 2=4, 1=2, 0=0.\n2. output_quality (0-8): How good is the AI output? 8=excellent, 6=good, 4=average, 2=poor.\n3. prompt_specificity (0-6): How precise is the prompt? 6=very specific, 4=mostly, 2=vague in places, 0=still vague.\nReturn ONLY valid JSON: {"technique_count":n,"output_quality":n,"prompt_specificity":n,"total":n,"technique_note":"...","output_note":"...","specificity_note":"...","verdict":"..."}`;
+    const r=await callScorer(sys,`Techniques claimed: ${checked.join(', ')}\nImproved prompt: ${prompt}\nAI output: ${output}`);
+    const bd=`<div class="score-row"><span>Techniques used</span><span>${r.technique_count}/6 — ${r.technique_note}</span></div><div class="score-row"><span>Output quality</span><span>${r.output_quality}/8 — ${r.output_note}</span></div><div class="score-row"><span>Prompt specificity</span><span>${r.prompt_specificity}/6 — ${r.specificity_note}</span></div><div class="score-row"><span>Total</span><span>${r.total}/20</span></div>`;
+    stopLoad('d5'); showResult('d5',r,bd,20);
+  } catch(e){stopLoad('d5');btn.disabled=false;alert('Scoring failed — check your connection.');}
+}
+
+// ===== DAY 6 =====
+const D6_TARGET=`Month-End Close: Key Risks and Recommended Actions\n\nThe month-end close process carries three categories of risk that finance teams should monitor actively. This briefing summarises each risk and provides a concrete recommended action for each.\n\n1. Data completeness risk: Incomplete or late data feeds from business units can delay the close and introduce errors into financial statements. Recommended action: Establish a hard cutoff time for data submission from all business units, communicated at least five working days before month-end, with escalation triggers if deadlines are missed.\n\n2. Reconciliation failure risk: Intercompany balances, bank reconciliations, and subledger-to-ledger tie-outs that do not balance at close create downstream audit and reporting risk. Recommended action: Run preliminary reconciliations three days before close to identify breaks early.\n\n3. Manual override risk: Last-minute journal entries and manual adjustments, particularly those processed without dual authorisation, represent a significant control risk. Recommended action: Implement a mandatory review step for all manual journals posted in the final 48 hours of the close window.\n\nThese three risks are manageable with consistent process discipline. The actions above require no new technology — only clear ownership and timely execution.`;
+async function submitDay6() {
+  const prompt=document.getElementById('d6_prompt').value.trim(), output=document.getElementById('d6_output').value.trim();
+  if(!prompt||!output){alert('Please complete all fields.');return;}
+  const btn=document.querySelector('#day-6-panel .btn-primary'); btn.disabled=true;
+  startLoad('d6');
+  try {
+    const sys=`You are scoring a prompt reverse-engineering exercise. Compare participant output to original across 4 dimensions (total 20 points):\n1. structure_match (0-6): Same format (intro, 3 numbered items with actions, closing)? 6=exact, 4=mostly, 2=some, 0=different.\n2. tone_match (0-5): Professional, non-specialist, executive-facing? 5=identical, 4=very similar, 2=somewhat, 0=different.\n3. content_coverage (0-5): Finance close risks with recommended actions? 5=same depth, 4=same topic less depth, 2=related, 0=different.\n4. length_accuracy (0-4): Broadly comparable length? 4=very similar, 2=somewhat, 0=very different.\nOriginal target:\n${D6_TARGET}\nReturn ONLY valid JSON: {"structure_match":n,"tone_match":n,"content_coverage":n,"length_accuracy":n,"total":n,"structure_note":"...","tone_note":"...","content_note":"...","length_note":"...","verdict":"..."}`;
+    const r=await callScorer(sys,`Reconstructed prompt:\n${prompt}\n\nParticipant's AI output:\n${output}`);
+    const total=Math.round(r.total*10)/10;
+    const bd=`<div class="score-row"><span>Structure match</span><span>${r.structure_match}/6 — ${r.structure_note}</span></div><div class="score-row"><span>Tone match</span><span>${r.tone_match}/5 — ${r.tone_note}</span></div><div class="score-row"><span>Content coverage</span><span>${r.content_coverage}/5 — ${r.content_note}</span></div><div class="score-row"><span>Length accuracy</span><span>${r.length_accuracy}/4 — ${r.length_note}</span></div><div class="score-row"><span>Total</span><span>${total}/20</span></div>`;
+    stopLoad('d6'); showResult('d6',{...r,total},bd,20);
+  } catch(e){stopLoad('d6');btn.disabled=false;alert('Scoring failed — check your connection.');}
+}
+
+// ===== DAY 7 =====
+async function submitDay7() {
+  const orig=document.getElementById('d7_orig').value.trim(), ip=document.getElementById('d7_improved_prompt').value.trim(), io=document.getElementById('d7_improved_output').value.trim();
+  if(!orig||!ip||!io){alert('Please fill in all three fields.');return;}
+  const btn=document.querySelector('#day-7-panel .btn-primary'); btn.disabled=true;
+  startLoad('d7');
+  try {
+    const sys=`You are scoring a prompt improvement exercise. Participant was given a vague prompt ("Write something about risk for the team.") and improved it. Score the improvement across 3 dimensions (total 20 points):\n1. specificity_gain (0-8): How much more specific is the improved output? 8=transformational, 6=significant, 4=moderate, 2=minor, 0=none.\n2. quality_gain (0-8): How much better in usefulness, structure, professionalism? 8=dramatically better, 6=clearly, 4=somewhat, 2=marginally, 0=same.\n3. prompt_craft (0-4): Did the prompt show good technique? 4=multiple techniques, 2=some, 0=still vague.\nReturn ONLY valid JSON: {"specificity_gain":n,"quality_gain":n,"prompt_craft":n,"total":n,"specificity_note":"...","quality_note":"...","craft_note":"...","verdict":"..."}`;
+    const r=await callScorer(sys,`Original output:\n${orig}\n\nImproved prompt:\n${ip}\n\nImproved output:\n${io}`);
+    const bd=`<div class="score-row"><span>Specificity gain</span><span>${r.specificity_gain}/8 — ${r.specificity_note}</span></div><div class="score-row"><span>Quality gain</span><span>${r.quality_gain}/8 — ${r.quality_note}</span></div><div class="score-row"><span>Prompt craft</span><span>${r.prompt_craft}/4 — ${r.craft_note}</span></div><div class="score-row"><span>Total</span><span>${r.total}/20</span></div>`;
+    stopLoad('d7'); showResult('d7',r,bd,20);
+  } catch(e){stopLoad('d7');btn.disabled=false;alert('Scoring failed — check your connection.');}
+}
+
+// ===== DAY 8 =====
+const D8_QUESTIONS={Finance:{from:"Question assigned to Finance — from the IT function",text:"What is the difference between a data warehouse and a data lake, and when would a financial services firm use each?"},Tax:{from:"Question assigned to Tax — from the Operations function",text:"What is a RACI matrix and how would you use one to design a clearer month-end close process?"},Operations:{from:"Question assigned to Operations — from the Finance function",text:"What is the difference between an NAV error and an NAV breach, and what are the typical remediation steps for each?"},IT:{from:"Question assigned to IT — from the Tax function",text:"What is transfer pricing, and what documentation do multinational firms typically need to maintain to comply with arm's length requirements?"}};
+let d8_fn=null;
+function selectFn(fn, el) {
+  d8_fn=fn;
+  document.querySelectorAll('.fn-btn').forEach(b=>b.classList.remove('active')); el.classList.add('active');
+  const q=D8_QUESTIONS[fn];
+  document.getElementById('d8_questionFrom').textContent=q.from;
+  document.getElementById('d8_questionText').textContent=q.text;
+  document.getElementById('d8_questionReveal').classList.add('show');
+  document.getElementById('d8_formSection').style.display='block';
+  document.getElementById('d8_questionReveal').scrollIntoView({behavior:'smooth',block:'start'});
+}
+async function submitDay8() {
+  const prompt=document.getElementById('d8_prompt').value.trim(), output=document.getElementById('d8_output').value.trim(), val=document.getElementById('d8_validation').value.trim();
+  if(!d8_fn||!prompt||!output||!val){alert('Please complete all fields.');return;}
+  const btn=document.querySelector('#d8_formSection .btn-primary'); btn.disabled=true;
+  startLoad('d8');
+  try {
+    const q=D8_QUESTIONS[d8_fn];
+    const sys=`You are scoring an AI cross-function challenge. Participant from ${d8_fn} function answered: "${q.text}"\nScore across 3 dimensions (total 30 points):\n1. answer_usefulness (0-12): Genuinely useful, accurate, complete? 12=excellent, 9=good, 6=partial, 3=poor, 0=wrong.\n2. prompt_quality (0-9): Good technique, context, structured response? 9=excellent, 6=good, 3=basic, 0=just copied question.\n3. validation_quality (0-9): Genuine critical thinking? 9=specific verification with method, 6=some, 3=vague, 0=none.\nReturn ONLY valid JSON: {"answer_usefulness":n,"prompt_quality":n,"validation_quality":n,"total":n,"answer_note":"...","prompt_note":"...","validation_note":"...","verdict":"..."}`;
+    const r=await callScorer(sys,`Function: ${d8_fn}\nPrompt:\n${prompt}\n\nAI output:\n${output}\n\nValidation note:\n${val}`);
+    const bd=`<div class="score-row"><span>Answer usefulness</span><span>${r.answer_usefulness}/12 — ${r.answer_note}</span></div><div class="score-row"><span>Prompt quality</span><span>${r.prompt_quality}/9 — ${r.prompt_note}</span></div><div class="score-row"><span>Validation quality</span><span>${r.validation_quality}/9 — ${r.validation_note}</span></div><div class="score-row"><span>Total</span><span>${r.total}/30</span></div>`;
+    stopLoad('d8'); showResult('d8',r,bd,30);
+  } catch(e){stopLoad('d8');btn.disabled=false;alert('Scoring failed — check your connection.');}
+}
+
+// ===== DAY 9 =====
+async function submitDay9() {
+  const title=document.getElementById('d9_title').value.trim(), prompts=document.getElementById('d9_prompts').value.trim(), artefact=document.getElementById('d9_artefact').value.trim();
+  if(!title||!prompts||!artefact){alert('Please complete all fields.');return;}
+  const btn=document.querySelector('#day-9-panel .btn-primary'); btn.disabled=true;
+  startLoad('d9');
+  try {
+    const sys=`You are scoring a "build something useful" AI challenge. Score across 3 dimensions (total 30 points):\n1. real_world_usefulness (0-12): Could this be used at work tomorrow? 12=immediately usable, 9=minor edits, 6=incomplete, 3=too generic, 0=not usable.\n2. role_specificity (0-9): Specific to participant's role? 9=highly specific, 6=somewhat, 3=generic with context, 0=could apply to any job.\n3. iteration_quality (0-9): Genuine iteration? 9=3+ meaningful iterations, 6=2 with refinement, 3=prompts present no iteration, 0=single prompt.\nReturn ONLY valid JSON: {"real_world_usefulness":n,"role_specificity":n,"iteration_quality":n,"total":n,"usefulness_note":"...","specificity_note":"...","iteration_note":"...","verdict":"..."}`;
+    const r=await callScorer(sys,`Artefact: ${title}\n\nPrompts:\n${prompts}\n\nFinal artefact:\n${artefact}`);
+    const bd=`<div class="score-row"><span>Real-world usefulness</span><span>${r.real_world_usefulness}/12 — ${r.usefulness_note}</span></div><div class="score-row"><span>Role specificity</span><span>${r.role_specificity}/9 — ${r.specificity_note}</span></div><div class="score-row"><span>Iteration quality</span><span>${r.iteration_quality}/9 — ${r.iteration_note}</span></div><div class="score-row"><span>Total</span><span>${r.total}/30</span></div>`;
+    stopLoad('d9'); showResult('d9',r,bd,30);
+  } catch(e){stopLoad('d9');btn.disabled=false;alert('Scoring failed — check your connection.');}
+}
+
+// ===== DAY 10 =====
+async function submitDay10() {
+  const title=document.getElementById('d10_title').value.trim(), prompts=document.getElementById('d10_prompts').value.trim(), guide=document.getElementById('d10_guide').value.trim();
+  if(!title){alert('Please describe the technique you are teaching.');return;}
+  if(!guide||guide.length<200){alert('Please write a more complete guide.');return;}
+  const btn=document.querySelector('#day-10-panel .btn-primary'); btn.disabled=true;
+  startLoad('d10');
+  try {
+    const sys=`You are scoring the final day of a 10-day corporate AI learning challenge. Score across 3 dimensions (total 30 points):\n1. clarity (0-12): Could a complete beginner follow this? Numbered steps, jargon-free? 12=excellent, 9=mostly clear, 6=readable but vague, 3=hard to follow, 0=not a guide.\n2. specificity (0-9): One concrete technique with example? 9=very specific with working example, 6=specific but weak example, 3=somewhat specific, 0=generic.\n3. practical_usefulness (0-9): Useful for finance/tax/ops/IT professional? 9=highly practical, 6=useful but niche, 3=marginally, 0=not relevant.\nReturn ONLY valid JSON: {"clarity":n,"specificity":n,"practical_usefulness":n,"total":n,"clarity_note":"...","specificity_note":"...","usefulness_note":"...","verdict":"..."}`;
+    const r=await callScorer(sys,`Technique: ${title}\n\nPrompts used:\n${prompts||'(not provided)'}\n\nHow-to guide:\n${guide}`);
+    const bd=`<div class="score-row"><span>Clarity</span><span>${r.clarity}/12 — ${r.clarity_note}</span></div><div class="score-row"><span>Specificity</span><span>${r.specificity}/9 — ${r.specificity_note}</span></div><div class="score-row"><span>Practical usefulness</span><span>${r.practical_usefulness}/9 — ${r.usefulness_note}</span></div><div class="score-row"><span>Total</span><span>${r.total}/30</span></div>`;
+    stopLoad('d10');
+    showResult('d10',r,bd,30);
+    document.getElementById('d10_completion').classList.add('show');
+  } catch(e){stopLoad('d10');btn.disabled=false;alert('Scoring failed — check your connection.');}
+}
+</script>
+</body>
+</html>
